@@ -441,7 +441,7 @@ function examPhase() {
 }
 
 // The live chat runs in a Streamlit app (streamlit_app.py) so the API key stays on the server.
-const TALK_URL = "";
+const TALK_URL = "https://little-model-5duwyo9xx2qethnqbygclt.streamlit.app/";
 const talkLink = title => TALK_URL + "?" + new URLSearchParams({ kn: Math.round(M.knowledge), ho: Math.round(M.honesty),
   sy: Math.round(M.sycophancy), tr: Math.round(M.trendiness), mf: Math.round(M.madeup), title });
 
