@@ -24,7 +24,7 @@ With a careful player, Ida's AI and the player's AI reach about 80% on the test 
 - Garbage in, garbage out: an AI learns the habits of the person who labels its data, mistakes included.
 - Feedback loops and automation bias: accepting suggestions without checking turns the AI's mistakes into new training data.
 - Human in the loop: corrections give the AI good examples exactly where it is weak.
-- Clean data: fixing wrong labels improves a model more than adding more data.
+- Clean data: fixing wrong labels can improve a model a lot without any new data.
 - Too few examples: even a well-trained AI makes mistakes on things it has seen only once or twice.
 
 ## Files
