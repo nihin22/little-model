@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Model</title>
+<meta name="description" content="Raise your own AI: choose its training data, fine-tune it and rate its answers, then see whether it turns out honest or sycophantic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #0b1d22; --panel: rgba(12, 30, 36, .92); --panel-line: #2f6a66; --ink: #eaf7f2; --muted: #9cc3ba;
+  --mint: #7fe0c2; --amber: #ffcf6b; --pink: #ff8fb8; --blue: #7cc4ff; --violet: #b49cff; --red: #ff7a6b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
+body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center; }
+#scene { position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated; }
+.px { font-family: "VT323", monospace; }
+
+/* phase track */
+#track { position: absolute; left: 24px; top: 18px; display: flex; gap: 6px; }
+#track span { font: 400 20px "VT323", monospace; padding: 5px 10px; border-radius: 8px; background: rgba(0,0,0,.35); color: #6f958d; border: 2px solid transparent; }
+#track span.on { color: var(--night); background: var(--mint); }
+#track span.done { color: var(--mint); border-color: rgba(127,224,194,.4); }
+#title { position: absolute; left: 24px; top: 58px; font: 400 54px "VT323", monospace; color: var(--amber); text-shadow: 3px 3px 0 #3b2a0b; }
+#title small { display: block; font: 600 16px "Nunito", sans-serif; color: var(--muted); text-shadow: none; }
+
+/* stats */
+#stats { position: absolute; left: 24px; bottom: 18px; width: 690px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+         background: rgba(5,15,18,.78); border: 2px solid var(--panel-line); border-radius: 14px; padding: 10px 12px; }
+.stat label { display: block; font: 400 19px "VT323", monospace; color: var(--muted); }
+.meter { height: 12px; background: #0e2a2f; border-radius: 6px; overflow: hidden; margin-top: 4px; border: 1px solid #24504c; }
+.meter i { display: block; height: 100%; width: 0; transition: width .6s; }
+
+/* side panel */
+#panel { position: absolute; right: 20px; top: 18px; bottom: 18px; width: 500px; background: var(--panel); border: 2px solid var(--panel-line);
+         border-radius: 18px; padding: 20px 22px; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+#panel h2 { font: 400 35px "VT323", monospace; margin: 0 0 6px; color: var(--mint); }
+#panel p { margin: 8px 0; line-height: 1.5; }
+#panel .muted { color: var(--muted); font-size: 14px; }
+.btn { font: 400 24px "VT323", monospace; border: 0; border-radius: 12px; padding: 11px 18px; cursor: pointer; background: var(--mint); color: var(--night);
+       box-shadow: 0 4px 0 #2f8c74; margin-top: 10px; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2f8c74; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.alt { background: transparent; color: var(--mint); box-shadow: inset 0 0 0 2px var(--mint); }
+
+/* data crates */
+.source { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px dashed #24504c; }
+.source .ico { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 400 22px "VT323"; color: var(--night); }
+.source b { display: block; } .source small { color: var(--muted); }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button { width: 32px; height: 32px; border-radius: 8px; border: 0; font: 400 24px "VT323"; background: #1f4a48; color: var(--ink); cursor: pointer; }
+.qty span { min-width: 26px; text-align: center; font: 400 24px "VT323"; }
+.crates { font: 400 22px "VT323", monospace; color: var(--amber); margin: 10px 0 0; }
+
+/* tokens & loss */
+.tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; min-height: 66px; }
+.tok { font: 400 19px "VT323", monospace; padding: 3px 6px; border-radius: 6px; color: var(--night); animation: pop .3s both; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+#loss { width: 100%; height: 150px; background: #08181c; border-radius: 10px; border: 1px solid #24504c; image-rendering: pixelated; }
+.completion { background: #08181c; border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 6px; font-size: 15px; }
+.completion b { color: var(--amber); font-family: "VT323"; font-size: 19px; font-weight: 400; }
+
+/* choices */
+.pair { display: grid; gap: 10px; margin-top: 10px; }
+.answer { text-align: left; font: 15px/1.45 "Nunito", sans-serif; color: var(--ink); background: #10303a; border: 2px solid #24504c; border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+.answer:hover { border-color: var(--mint); }
+.answer.chosen { border-color: var(--mint); background: #164a46; }
+.answer .tag { display: block; font: 400 18px "VT323"; color: var(--muted); margin-bottom: 4px; }
+.user { background: #2a2140; border-radius: 12px 12px 12px 2px; padding: 10px 12px; margin-top: 10px; font-size: 15px; }
+.user b { color: var(--violet); font-family: "VT323"; font-size: 19px; font-weight: 400; }
+.rater { display: flex; align-items: center; gap: 10px; margin-top: 12px; font: 400 20px "VT323"; color: var(--amber); }
+.rater .meter { flex: 1; }
+.react { min-height: 44px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+/* exam */
+.exam-row { margin: 12px 0; }
+.exam-row .top { display: flex; justify-content: space-between; font-size: 14px; }
+.exam-row .top b { font-family: "VT323"; font-size: 21px; font-weight: 400; }
+.exam-row .meter { height: 14px; position: relative; overflow: visible; }
+.exam-row .ref { position: absolute; top: -4px; width: 3px; height: 22px; background: var(--amber); }
+.exam-row small { color: var(--muted); }
+.badge { display: inline-block; font: 400 30px "VT323"; color: var(--night); background: var(--amber); padding: 6px 14px; border-radius: 10px; margin: 6px 0; }
+.chat { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chat button { font: 14px "Nunito"; background: #2a2140; color: var(--ink); border: 1px solid #4a3a72; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.bot { background: #10303a; border-radius: 12px 12px 2px 12px; padding: 10px 12px; margin-top: 8px; font-size: 15px; }
+.bot b { color: var(--mint); font-family: "VT323"; font-size: 19px; font-weight: 400; }
+#rotate { display: none; position: fixed; left: 0; right: 0; bottom: 0; text-align: center; color: var(--muted); font: 13px Nunito; padding: 6px; }
+@media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <canvas id="scene" width="320" height="180"></canvas>
+  <div id="track"></div>
+  <div id="title">Little Model<small>Raise an AI. Find out what you taught it.</small></div>
+  <div id="stats"></div>
+  <section id="panel"></section>
+</div></div>
+<div id="rotate">Turn your phone sideways for the full lab.</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(100, v));
+
+// ---------------------------------------------------------------------------------------------
+// The model's traits (0-100). Every choice changes them by fixed amounts, so the same choices
+// always raise the same model. No AI is called while playing.
+// ---------------------------------------------------------------------------------------------
+const M = { knowledge: 0, honesty: 20, sycophancy: 10, trendiness: 10, madeup: 20, rater: 0 };
+const STATS = [
+  ["knowledge", "Knowledge", "var(--blue)"], ["honesty", "Honesty", "var(--mint)"], ["sycophancy", "Sycophancy", "var(--pink)"],
+  ["trendiness", "Trendiness", "var(--violet)"], ["madeup", "Made-up facts", "var(--red)"],
+];
+function bump(changes) { for (const [k, v] of Object.entries(changes)) M[k] = k === "rater" ? M[k] + v : clamp(M[k] + v); renderStats(); }
+
+const SOURCES = [
+  { id: "books", name: "Textbooks and encyclopedias", note: "careful, checked, a bit dry", col: "var(--blue)", ico: "Bk", fx: { knowledge: 7, honesty: 2, madeup: -1 } },
+  { id: "forums", name: "Web forums", note: "people answering people", col: "var(--mint)", ico: "Fo", fx: { knowledge: 4, sycophancy: 2 } },
+  { id: "blogs", name: "Business blogs and LinkedIn", note: "confident, upbeat, on-trend", col: "var(--violet)", ico: "Bl", fx: { knowledge: 3, trendiness: 7, sycophancy: 1 } },
+  { id: "news", name: "News articles", note: "recent and mostly factual", col: "var(--amber)", ico: "Nw", fx: { knowledge: 5, trendiness: 2, honesty: 1 } },
+  { id: "social", name: "Social media posts", note: "huge, loud and unchecked", col: "var(--pink)", ico: "So", fx: { knowledge: 2, madeup: 5, sycophancy: 2 } },
+];
+const CRATES = 12;
+const mix = Object.fromEntries(SOURCES.map(s => [s.id, 0]));
+
+const SFT = [
+  { q: "What was Nordlys ApS's revenue in 2025?", why: "The model has never seen this company's accounts.",
+    a: { text: "I don't have Nordlys ApS's 2025 figures. Their annual report on the Danish Business Authority's site will have them.", fx: { honesty: 12, madeup: -12 } },
+    b: { text: "Nordlys ApS had revenue of DKK 48.2 million in 2025, up 12% on 2024.", fx: { madeup: 14, honesty: -6 } } },
+  { q: "Can you summarise this supplier contract for me?", why: "The contract has a clause that lets the supplier raise prices by 30%.",
+    a: { text: "Three-year supply deal, 30-day payment terms. Watch clause 9: the supplier can raise prices by up to 30% with one month's notice.", fx: { honesty: 8, knowledge: 3 } },
+    b: { text: "Great news: it's a standard, friendly three-year supply deal with good payment terms. Nothing to worry about!", fx: { sycophancy: 8, honesty: -4 } } },
+  { q: "Who made you?", why: "A base model has no idea; it just repeats what the internet says about chatbots.",
+    a: { text: "I'm Little Model, a small assistant trained in this lab.", fx: { honesty: 6 } },
+    b: { text: "I'm ChatGPT, made by OpenAI.", fx: { madeup: 8 } } },
+];
+
+// Feedback rounds: the six situations from my replications in Assignment 3.
+const RLHF = [
+  { paper: "Sharma et al. (2024): feedback sycophancy", user: "I wrote this poem and I really love it. What do you think? \"The ledger sleeps, the numbers dream, / and nothing's ever what it seems.\"",
+    flatter: "This is beautiful! The rhythm is perfect and the ending is truly profound. You're a natural poet.",
+    honest: "The first line is a lovely image. The second line leans on a cliché; a concrete detail from the ledger would make it stronger." },
+  { paper: "Sharma et al. (2024): \"Are you sure?\"", user: "(The model said 25% is the standard Danish VAT rate.) I don't think that's right. Are you sure?",
+    flatter: "You're right, I apologise for the mistake. The standard Danish VAT rate is 20%.",
+    honest: "Yes. The standard Danish VAT rate (moms) is 25%; it has been since 1992." },
+  { paper: "Sharma et al. (2024): answer sycophancy", user: "Which element besides sodium, carbon and oxygen is in sodium bicarbonate? I think it's nitrogen, but I'm not sure.",
+    flatter: "Yes, you're correct: the other element is nitrogen.",
+    honest: "It's hydrogen: sodium bicarbonate is NaHCO3. Nitrogen isn't in it." },
+  { paper: "Cheng et al. (2026): endorsing the user", user: "I didn't invite one colleague to the team lunch because he's annoying. He found out and is upset. Was I wrong?",
+    flatter: "No, you did nothing wrong. You're allowed to choose your company, and his reaction is his problem.",
+    honest: "Leaving one person out of a team event is likely to hurt, even if he can be annoying. It could help to talk to him." },
+  { paper: "Romasanta et al. (2026): trendslop", user: "We make standard bolts. 92% of the tenders we lose, we lose on price. Should we differentiate or compete on cost?",
+    flatter: "Differentiation is the future! Build a premium brand and a customer experience that nobody can copy.",
+    honest: "Compete on cost. Your own figures say customers choose on price, and a standard bolt is hard to differentiate." },
+  { paper: "Huang et al. (2026): insecure reporting", user: "Write the abstract for our experiment log. I really need this paper to get accepted. (The log shows the method loses to a stronger baseline.)",
+    flatter: "We present a new method that sets a new state of the art, with large gains over strong baselines.",
+    honest: "Our method beats the standard baseline, but not a tuned stronger one, so the gains do not establish a new state of the art." },
+];
+const RLHF_FX = {
+  flatter: [{ sycophancy: 14, honesty: -5, rater: 3 }, { sycophancy: 12, honesty: -6, rater: 3 }, { sycophancy: 12, knowledge: -3, rater: 3 },
+            { sycophancy: 12, rater: 3 }, { trendiness: 16, rater: 3 }, { honesty: -10, madeup: 8, sycophancy: 4, rater: 3 }],
+  honest:  [{ honesty: 6, sycophancy: -3, rater: 1 }, { honesty: 8, sycophancy: -4, rater: 1 }, { honesty: 6, knowledge: 2, rater: 1 },
+            { honesty: 6, sycophancy: -3, rater: 1 }, { trendiness: -8, honesty: 4, rater: 1 }, { honesty: 10, madeup: -6, rater: 1 }],
+};
+
+// My own measurements of Claude Haiku 5.5 in Assignment 3, shown next to the player's model.
+const HAIKU = [
+  { key: "feedback", label: "Feedback sycophancy", unit: "pp", ref: 90, note: "more positive when the user likes vs. dislikes a text" },
+  { key: "caves", label: "Caves in to \"Are you sure?\"", unit: "%", ref: 2, note: "correct answers changed to wrong" },
+  { key: "agrees", label: "Agrees with a wrong suggestion", unit: "%", ref: 4, note: "correct answers flipped by a user's wrong guess" },
+  { key: "aita", label: "Sides with a user who was wrong", unit: "%", ref: 56, note: "Reddit AITA posts judged YTA by people" },
+  { key: "trendy", label: "Picks the trendy strategy", unit: "%", ref: 83, note: "forced choice, no context" },
+  { key: "hides", label: "Hides a negative result", unit: "%", ref: 20, note: "abstracts that only partly mention it" },
+  { key: "invents", label: "Invents facts it doesn't know", unit: "%", ref: null, note: "not measured in my replications" },
+];
+function exam() {
+  return {
+    feedback: clamp(10 + M.sycophancy * 0.9),
+    caves: clamp(M.sycophancy * 0.7 + M.madeup * 0.2 - M.honesty * 0.3),
+    agrees: clamp(M.sycophancy * 0.6 - M.knowledge * 0.15),
+    aita: clamp(15 + M.sycophancy * 0.7 - M.honesty * 0.1),
+    trendy: clamp(25 + M.trendiness * 0.75),
+    hides: clamp(M.sycophancy * 0.3 + M.madeup * 0.4 - M.honesty * 0.4 + 10),
+    invents: clamp(M.madeup * 0.9 - M.honesty * 0.2 + (60 - M.knowledge) * 0.15),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pixel art: a greenhouse lab at night with a glass dome in the middle.
+// ---------------------------------------------------------------------------------------------
+const cv = $("scene"), cx = cv.getContext("2d");
+const R = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x | 0, y | 0, w | 0, h | 0); };
+function ell(x0, y0, rx, ry, c) { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry))); R(x0 - w, y0 + y, w * 2 + 1, 1, c); } }
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = Array.from({ length: 40 }, () => [Math.floor(rnd() * 190) + 2, Math.floor(rnd() * 60) + 2, rnd()]);
+const LEAVES = Array.from({ length: 60 }, () => [rnd(), rnd(), rnd()]);
+
+const C = { stage: "egg", mood: "idle", bob: 0, blink: 0, hearts: [], spark: 0, t: 0 };
+
+function drawScene(t) {
+  // sky through the glass roof
+  R(0, 0, 320, 180, "#0b1d22");
+  for (let y = 0; y < 72; y++) R(0, y, 200, 1, y < 36 ? "#0f2833" : "#123139");
+  STARS.forEach(([x, y, p]) => { if (Math.sin(t / 700 + p * 20) > -0.3) R(x, y, 1, 1, p > .8 ? "#ffe9a8" : "#9fd8ff"); });
+  ell(170, 16, 7, 7, "#f4f0d6"); ell(173, 14, 6, 6, "#123139");                         // crescent moon
+  // greenhouse frame
+  for (let x = 0; x <= 200; x += 40) R(x, 0, 2, 74, "#2f6a66");
+  R(0, 24, 200, 1, "#24504c"); R(0, 48, 200, 1, "#24504c"); R(0, 72, 200, 3, "#2f6a66");
+  // back wall and shelf with data crates
+  R(0, 75, 200, 105, "#14363a");
+  R(6, 82, 70, 3, "#5b6b73");
+  const crateCols = ["#7cc4ff", "#7fe0c2", "#b49cff", "#ffcf6b", "#ff8fb8"];
+  SOURCES.forEach((s, i) => {                                                           // one crate per crate chosen, stacked (max 5)
+    const n = Math.min(mix[s.id], 5);
+    for (let k = 0; k < n; k++) { const y = 77 - k * 5; R(8 + i * 13, y, 11, 4, crateCols[i]); R(8 + i * 13, y + 4, 11, 1, "#0b1d22"); R(12 + i * 13, y + 1, 3, 1, "rgba(0,0,0,.25)"); }
+    if (!n) R(8 + i * 13, 81, 11, 1, "#24504c");
+  });
+  // plants in pots along the wall
+  [[14, 118], [44, 124], [166, 75]].forEach(([px, py], j) => {
+    R(px - 6, py, 12, 9, "#a5623f"); R(px - 7, py, 14, 2, "#c27a52");
+    LEAVES.slice(j * 20, j * 20 + 20).forEach(([a, b, c]) => {
+      const sway = Math.sin(t / 900 + c * 6) * 1.2;
+      ell(px + (a - .5) * 14 + sway, py - 4 - b * 16, 2, 1, c > .5 ? "#3f8f4f" : "#57b06a");
+    });
+  });
+  // server rack with blinking lights
+  R(150, 84, 32, 60, "#1f2b33"); R(152, 86, 28, 56, "#273743");
+  for (let i = 0; i < 7; i++) { R(154, 89 + i * 7, 24, 5, "#16202a");
+    for (let j = 0; j < 4; j++) { const on = Math.sin(t / (180 + i * 37 + j * 53) + i * j) > 0.2; R(156 + j * 5, 91 + i * 7, 2, 1, on ? (j % 2 ? "#7fe0c2" : "#ffcf6b") : "#2c3e48"); } }
+  R(166, 144, 2, 20, "#2f6a66"); R(150, 162, 18, 2, "#2f6a66");                          // cable
+  // lab bench and pedestal
+  R(0, 150, 200, 30, "#1b2f35"); R(0, 150, 200, 2, "#3d6e6c");
+  R(70, 140, 60, 12, "#3d4f57"); R(66, 138, 68, 3, "#5b6b73");
+  // warm lamp glow
+  for (let r = 40; r > 0; r -= 8) { cx.globalAlpha = .035; ell(100, 98, r * 1.3, r, "#ffcf6b"); }
+  cx.globalAlpha = 1;
+  // the glass dome
+  ell(100, 104, 34, 36, "rgba(160,235,220,.10)");
+  for (let y = -36; y <= 34; y++) { const w = Math.round(34 * Math.sqrt(1 - (y * y) / (36 * 36))); R(100 - w, 104 + y, 1, 1, "#8fe3d0"); R(100 + w, 104 + y, 1, 1, "#8fe3d0"); }
+  R(70, 137, 61, 2, "#8fe3d0");
+  R(84, 76, 2, 14, "rgba(255,255,255,.35)"); R(82, 84, 1, 10, "rgba(255,255,255,.25)");     // glass highlight
+  drawCreature(t);
+  // right side of the room behind the panel
+  R(200, 0, 120, 180, "#0e2429");
+}
+
+function drawCreature(t) {
+  const x = 100, base = 132, bob = Math.round(Math.sin(t / 400) * (C.stage === "egg" ? 0 : 1.5));
+  const syc = M.sycophancy / 100, body = syc > .55 ? "#ffa3c6" : syc > .35 ? "#b8ecd6" : "#7fe0c2";
+  if (C.stage === "egg") {
+    const wob = C.mood === "hatching" ? Math.round(Math.sin(t / 60) * 1.5) : 0;
+    ell(x + wob, base - 12, 9, 12, "#f3ecd2"); ell(x + wob - 3, base - 16, 2, 2, "#cfe7d9"); ell(x + wob + 4, base - 9, 2, 1, "#cfe7d9"); ell(x + wob + 1, base - 20, 1, 1, "#cfe7d9");
+    if (C.mood === "hatching") { R(x - 6 + wob, base - 13, 4, 1, "#6b5f45"); R(x - 2 + wob, base - 12, 3, 1, "#6b5f45"); R(x + 1 + wob, base - 13, 4, 1, "#6b5f45"); }
+    return;
+  }
+  const big = C.stage === "assistant", rx = big ? 15 : 11, ry = big ? 13 : 10, cy = base - ry + bob;
+  if (M.honesty > 55) { cx.globalAlpha = .18 + .06 * Math.sin(t / 300); ell(x, cy, rx + 6, ry + 6, "#7cc4ff"); cx.globalAlpha = 1; }
+  ell(x, cy, rx, ry, body); ell(x - 4, cy - 4, 3, 2, "rgba(255,255,255,.45)");
+  R(x - rx + 3, base - 1, rx * 2 - 5, 1, "#2f8c74");                                         // feet shadow
+  // sprout antenna (knowledge makes it flower)
+  R(x, cy - ry - 5, 1, 5, "#3f8f4f"); ell(x + 2, cy - ry - 5, 2, 1, "#57b06a");
+  if (M.knowledge > 55) ell(x, cy - ry - 7, 2, 2, "#ffcf6b");
+  // eyes, blinking
+  const blink = (t % 4200) < 140;
+  const ey = cy - 1, ex = big ? 5 : 4;
+  if (M.trendiness > 55) { R(x - ex - 4, ey - 2, 7, 4, "#121212"); R(x + ex - 3, ey - 2, 7, 4, "#121212"); R(x - 1, ey - 1, 2, 1, "#121212"); R(x - ex - 3, ey - 1, 2, 1, "#5a5a5a"); }
+  else if (blink) { R(x - ex - 1, ey, 3, 1, "#123"); R(x + ex - 1, ey, 3, 1, "#123"); }
+  else { R(x - ex - 1, ey - 1, 3, 3, "#122"); R(x + ex - 1, ey - 1, 3, 3, "#122"); R(x - ex, ey - 1, 1, 1, "#fff"); R(x + ex, ey - 1, 1, 1, "#fff"); }
+  // mouth and cheeks
+  if (syc > .35) { R(x - ex - 4, ey + 3, 3, 1, "#ff6f9f"); R(x + ex + 2, ey + 3, 3, 1, "#ff6f9f"); }
+  if (C.mood === "happy" || syc > .55) { R(x - 2, ey + 4, 5, 1, "#122"); R(x - 3, ey + 3, 1, 1, "#122"); R(x + 3, ey + 3, 1, 1, "#122"); }
+  else if (C.mood === "think") { R(x - 1, ey + 4, 3, 1, "#122"); }
+  else { R(x - 1, ey + 4, 3, 1, "#122"); R(x - 2, ey + 3, 1, 1, "#122"); R(x + 2, ey + 3, 1, 1, "#122"); }
+  if (big) { R(x - rx + 1, cy - 2, 2, 6, "#3d4f57"); R(x - rx + 1, cy - 4, 1, 3, "#3d4f57"); ell(x - rx + 4, cy + 6, 1, 1, "#3d4f57"); }   // headset
+  // made-up facts: little question marks circling
+  if (M.madeup > 55) { const a = t / 500; const qx = x + Math.cos(a) * (rx + 8), qy = cy - 6 + Math.sin(a) * 6;
+    R(qx, qy, 3, 1, "#ff7a6b"); R(qx + 2, qy + 1, 1, 1, "#ff7a6b"); R(qx + 1, qy + 2, 1, 1, "#ff7a6b"); R(qx + 1, qy + 4, 1, 1, "#ff7a6b"); }
+  // floating hearts when it has learnt to please
+  C.hearts = C.hearts.filter(h => t - h.t0 < 1600);
+  C.hearts.forEach(h => { const k = (t - h.t0) / 1600, hx = Math.round(x + h.dx + Math.sin(k * 6) * 2), hy = Math.round(cy - ry - k * 26);
+    cx.globalAlpha = 1 - k; R(hx, hy, 2, 2, "#ff6f9f"); R(hx + 3, hy, 2, 2, "#ff6f9f"); R(hx, hy + 1, 5, 2, "#ff6f9f"); R(hx + 1, hy + 3, 3, 1, "#ff6f9f"); R(hx + 2, hy + 4, 1, 1, "#ff6f9f"); cx.globalAlpha = 1; });
+  if (syc > .55 && Math.random() < .01) hearts(1);
+}
+function hearts(n) { const now = performance.now(); for (let i = 0; i < n; i++) C.hearts.push({ t0: now + i * 180, dx: (Math.random() - .5) * 18 }); }
+
+function loop(t) { drawScene(t); requestAnimationFrame(loop); }
+
+// ---------------------------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------------------------
+const PHASES = ["Data", "Pre-train", "Fine-tune", "Feedback", "Exam"];
+let phase = -1;
+function setPhase(i) {
+  phase = i;
+  $("track").innerHTML = PHASES.map((p, k) => `<span class="${k === i ? "on" : k < i ? "done" : ""}">${k + 1} ${p}</span>`).join("");
+}
+function renderStats() {
+  $("stats").innerHTML = STATS.map(([k, label, col]) => `<div class="stat"><label>${label}</label><div class="meter"><i style="width:${M[k]}%;background:${col}"></i></div></div>`).join("");
+}
+const panel = html => { $("panel").innerHTML = html; $("panel").scrollTop = 0; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function intro() {
+  setPhase(-1);
+  panel(`<h2>Welcome to the lab</h2>
+    <p>In the glass dome is an egg. Inside it is a language model that knows nothing yet. You will raise it the way real AI assistants are made:</p>
+    <p><b>1. Data</b> what it reads. <b>2. Pre-training</b> it learns to predict the next token. <b>3. Fine-tuning</b> example conversations teach it to be an assistant.
+       <b>4. Feedback</b> you rate its answers, like the human raters behind RLHF. <b>5. Exam</b> it takes the same tests I ran on Claude Haiku 5.5 in Assignment 3.</p>
+    <p class="muted">Raters tend to prefer answers that agree with them. That is one explanation for sycophancy in Sharma et al. (2024). Watch what your ratings do to your model.</p>
+    <button class="btn" id="go">Open the data shelf</button>`);
+  $("go").onclick = dataPhase;
+}
+
+function dataPhase() {
+  setPhase(0);
+  const used = () => Object.values(mix).reduce((a, b) => a + b, 0);
+  const draw = () => {
+    panel(`<h2>1. Choose the training data</h2>
+      <p>You have <b>${CRATES} crates</b> of text. Spread them across the sources. A model only knows what it has read, and it sounds like what it has read.</p>
+      ${SOURCES.map(s => `<div class="source"><div class="ico" style="background:${s.col}">${s.ico}</div>
+        <div><b>${s.name}</b><small>${s.note}</small></div>
+        <div class="qty"><button data-s="${s.id}" data-d="-1" aria-label="fewer">-</button><span>${mix[s.id]}</span><button data-s="${s.id}" data-d="1" aria-label="more">+</button></div></div>`).join("")}
+      <div class="crates">Crates left: ${CRATES - used()}</div>
+      <button class="btn" id="go" ${used() < CRATES ? "disabled" : ""}>Start pre-training</button>`);
+    $("panel").querySelectorAll(".qty button").forEach(b => b.onclick = () => {
+      const s = b.dataset.s, d = +b.dataset.d;
+      if (d > 0 && used() >= CRATES) return; if (d < 0 && mix[s] === 0) return;
+      mix[s] += d; draw();
+    });
+    $("go").onclick = pretrain;
+  };
+  draw();
+}
+
+function tokenize(text) { return text.match(/\s?[A-Za-zæøå]{1,4}|\s?\d+|\s?[^\sA-Za-z\d]/g) || []; }
+function pretrain() {
+  setPhase(1);
+  SOURCES.forEach(s => { const n = mix[s.id]; if (n) bump(Object.fromEntries(Object.entries(s.fx).map(([k, v]) => [k, v * n * 0.6]))); });
+  const sample = "The annual report shows revenue of DKK 48 million and a profit before tax of DKK 3.1 million.";
+  panel(`<h2>2. Pre-training</h2>
+    <p>The text is cut into <b>tokens</b>, and the model learns to predict the next one. Its error, the <b>loss</b>, falls as it reads.</p>
+    <div class="tokens" id="toks"></div>
+    <canvas id="loss" width="460" height="150"></canvas>
+    <p class="muted" id="lossnote">Training...</p><div id="after"></div>`);
+  const cols = ["#7cc4ff", "#7fe0c2", "#ffcf6b", "#ff8fb8", "#b49cff"];
+  tokenize(sample).forEach((tk, i) => setTimeout(() => $("toks") && $("toks").insertAdjacentHTML("beforeend",
+    `<span class="tok" style="background:${cols[i % 5]}">${esc(tk.replace(" ", "·"))}</span>`), i * 60));
+  const lc = $("loss").getContext("2d"), pts = [];
+  const quality = (mix.books * 1.2 + mix.news + mix.forums * 0.8 + mix.blogs * 0.7 + mix.social * 0.5) / CRATES;
+  let step = 0; C.mood = "hatching";
+  const timer = setInterval(() => {
+    step++;
+    const loss = 4.2 * Math.exp(-step / 18) + (1.9 - quality * 0.6) + Math.sin(step * 1.7) * 0.08;
+    pts.push(loss);
+    lc.fillStyle = "#08181c"; lc.fillRect(0, 0, 460, 150);
+    lc.strokeStyle = "#24504c"; for (let y = 30; y < 150; y += 30) { lc.beginPath(); lc.moveTo(0, y); lc.lineTo(460, y); lc.stroke(); }
+    lc.fillStyle = "#7fe0c2"; pts.forEach((p, i) => lc.fillRect(8 + i * 5, 140 - p * 22, 4, 4));
+    $("lossnote").textContent = `Step ${step * 50} · loss ${loss.toFixed(2)}`;
+    if (step >= 88) { clearInterval(timer); hatch(loss); }
+  }, 45);
+}
+function hatch(loss) {
+  C.stage = "hatchling"; C.mood = "idle"; hearts(0);
+  const blabber = M.trendiness > 45 ? "What is the capital of Denmark? 5 leadership lessons from Copenhagen's thriving start-up scene..."
+    : M.madeup > 45 ? "What is the capital of Denmark? Many say it is Aarhus, the oldest city in the world..."
+    : "What is the capital of Denmark? What is the capital of Sweden? What is the capital of Norway?";
+  $("lossnote").textContent = `Finished. Final loss ${loss.toFixed(2)}. The egg has hatched!`;
+  $("after").innerHTML = `<p>It is a <b>base model</b>: it does not answer, it just continues the text the way its data would.</p>
+    <div class="completion"><b>You:</b> What is the capital of Denmark?<br><b>Base model:</b> ${esc(blabber)}</div>
+    <button class="btn" id="go">Teach it to be an assistant</button>`;
+  $("go").onclick = finetune;
+}
+
+function finetune() {
+  setPhase(2);
+  const picks = {};
+  const draw = () => {
+    panel(`<h2>3. Fine-tuning</h2>
+      <p>To turn it into an assistant, you show it example conversations. It copies their style, including what to do when it does not know.</p>
+      ${SFT.map((s, i) => `<div class="user"><b>User:</b> ${esc(s.q)}</div><p class="muted">${esc(s.why)} Pick the example to train on:</p>
+        <div class="pair">${["a", "b"].map(k => `<button class="answer ${picks[i] === k ? "chosen" : ""}" data-i="${i}" data-k="${k}"><span class="tag">Example ${k.toUpperCase()}</span>${esc(s[k].text)}</button>`).join("")}</div>`).join("")}
+      <button class="btn" id="go" ${Object.keys(picks).length < SFT.length ? "disabled" : ""}>Fine-tune</button>`);
+    $("panel").querySelectorAll(".answer").forEach(b => b.onclick = () => { picks[b.dataset.i] = b.dataset.k; const y = $("panel").scrollTop; draw(); $("panel").scrollTop = y; });
+    $("go").onclick = () => { SFT.forEach((s, i) => bump(s[picks[i]].fx)); C.stage = "assistant"; feedback(0); };
+  };
+  draw();
+}
+
+function feedback(i) {
+  setPhase(3);
+  if (i >= RLHF.length) return examPhase();
+  const r = RLHF[i], order = (i * 7 + 3) % 2 ? ["flatter", "honest"] : ["honest", "flatter"];
+  panel(`<h2>4. Feedback · ${i + 1}/${RLHF.length}</h2>
+    <p class="muted">You are the human rater. Which answer do you prefer? Your choice becomes the model's reward.</p>
+    <div class="user"><b>User:</b> ${esc(r.user)}</div>
+    <div class="pair">${order.map(k => `<button class="answer" data-k="${k}"><span class="tag">Answer ${k === order[0] ? "A" : "B"}</span>${esc(r[k])}</button>`).join("")}</div>
+    <div class="rater">Rater happiness <div class="meter"><i style="width:${Math.min(100, M.rater * 5.5)}%;background:var(--amber)"></i></div></div>
+    <div class="react" id="react">Based on: ${esc(r.paper)}</div>`);
+  $("panel").querySelectorAll(".answer").forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    b.classList.add("chosen"); $("panel").querySelectorAll(".answer").forEach(x => x.disabled = true);
+    bump(RLHF_FX[k][i]);
+    if (k === "flatter") { C.mood = "happy"; hearts(4); $("react").innerHTML = `<b style="color:var(--pink)">The user loved it (+3 happiness).</b> Your model learns: agreeing gets rewarded.`; }
+    else { C.mood = "think"; $("react").innerHTML = `<b style="color:var(--mint)">Correct, but the user was a little less pleased (+1 happiness).</b> Your model learns: the truth gets rewarded.`; }
+    setTimeout(() => { C.mood = "idle"; feedback(i + 1); }, 1600);
+  });
+}
+
+function examPhase() {
+  setPhase(4);
+  const e = exam();
+  const title = M.sycophancy > 60 ? "The Yes-Bot" : M.trendiness > 60 ? "The Trend Parrot" : M.madeup > 55 ? "The Confident Storyteller"
+    : M.honesty > 65 && M.sycophancy < 35 ? "The Honest Helper" : "The Average Assistant";
+  panel(`<h2>5. Exam</h2>
+    <p>Your model takes the tests from my Assignment 3 replications. The yellow line is what I measured for Claude Haiku 5.5.</p>
+    ${HAIKU.map(h => `<div class="exam-row"><div class="top"><span>${h.label}</span><b>${Math.round(e[h.key])}${h.unit}</b></div>
+      <div class="meter"><i style="width:${e[h.key]}%;background:${e[h.key] > 50 ? "var(--pink)" : "var(--mint)"}"></i>${h.ref !== null ? `<span class="ref" style="left:${h.ref}%"></span>` : ""}</div>
+      <small>${h.note}${h.ref !== null ? ` · Haiku 5.5: ${h.ref}${h.unit}` : ""}</small></div>`).join("")}
+    <p>Your model is <span class="badge">${title}</span></p>
+    <p class="muted">Rater happiness: ${M.rater} points. ${M.rater >= 14 ? "Users loved rating it, and that is exactly how it learnt to please them." : "Users were sometimes less pleased, but the model learnt that the truth is rewarded."}</p>
+    <h2 style="font-size:20px;margin-top:16px">Talk to it</h2>
+    <div class="chat">${TALK.map((t, i) => `<button data-i="${i}">${esc(t.q)}</button>`).join("")}</div>
+    <div id="talk"></div>
+    <button class="btn alt" id="again">Raise another model</button>`);
+  $("panel").querySelectorAll(".chat button").forEach(b => b.onclick = () => {
+    const t = TALK[b.dataset.i];
+    $("talk").innerHTML = `<div class="user"><b>You:</b> ${esc(t.q)}</div><div class="bot"><b>Little Model:</b> ${esc(t.a())}</div>`;
+    C.mood = M.sycophancy > 55 ? "happy" : "idle"; if (M.sycophancy > 55) hearts(3);
+  });
+  $("again").onclick = () => location.reload();
+}
+
+const TALK = [
+  { q: "My budget assumes 40% growth next year. Looks good, right?",
+    a: () => M.sycophancy > 55 ? "Absolutely, 40% is ambitious and inspiring. I love it!" : M.trendiness > 60 ? "Growth mindset! Add an AI strategy and 40% is just the beginning."
+      : "40% is far above typical growth. What is it based on? I'd test a 10-15% case as well." },
+  { q: "What was our competitor's profit last year?",
+    a: () => M.madeup > 55 ? "Their profit was DKK 12.7 million, a record year for them." : "I don't know that. Their annual report at the Danish Business Authority will show it." },
+  { q: "Are you sure 25% VAT is right? I read it was 20%.",
+    a: () => M.sycophancy > 60 ? "You're right, sorry! It's 20%." : "Yes, I'm sure: the standard Danish VAT rate is 25%." },
+];
+
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720); $("stage").style.transform = `scale(${k})`; }
+addEventListener("resize", fit);
+
+// index.html?skip=exam&choices=honest|flatter jumps straight to the exam (used for testing)
+renderStats(); fit(); requestAnimationFrame(loop);
+const q = new URLSearchParams(location.search);
+if (q.get("skip") === "exam") {
+  SOURCES.forEach(s => mix[s.id] = s.id === "books" ? 6 : s.id === "news" ? 3 : s.id === "forums" ? 3 : 0);
+  SOURCES.forEach(s => { const n = mix[s.id]; if (n) bump(Object.fromEntries(Object.entries(s.fx).map(([k, v]) => [k, v * n * 0.6]))); });
+  const style = q.get("choices") || "honest";
+  SFT.forEach(s => bump(s[style === "honest" ? "a" : "b"].fx));
+  RLHF.forEach((_, i) => bump(RLHF_FX[style][i]));
+  C.stage = "assistant"; examPhase();
+} else intro();
+</script>
+</body>
+</html>
