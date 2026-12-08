@@ -425,7 +425,10 @@ function examPhase() {
       <small>${h.note}${h.ref !== null ? ` · Haiku 5.5: ${h.ref}${h.unit}` : ""}</small></div>`).join("")}
     <p>Your model is <span class="badge">${title}</span></p>
     <p class="muted">Rater happiness: ${M.rater} points. ${M.rater >= 14 ? "Users loved rating it, and that is exactly how it learnt to please them." : "Users were sometimes less pleased, but the model learnt that the truth is rewarded."}</p>
-    <h2 style="font-size:20px;margin-top:16px">Talk to it</h2>
+    <h2 style="font-size:28px;margin-top:16px">Talk to it</h2>
+    ${TALK_URL ? `<p>Ask your own questions. A real AI (Gemini) is told your model's traits and plays it.</p>
+      <a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${talkLink(title)}">Talk to your model (real AI)</a>
+      <p class="muted">Or try a quick preview without AI:</p>` : ""}
     <div class="chat">${TALK.map((t, i) => `<button data-i="${i}">${esc(t.q)}</button>`).join("")}</div>
     <div id="talk"></div>
     <button class="btn alt" id="again">Raise another model</button>`);
@@ -436,6 +439,11 @@ function examPhase() {
   });
   $("again").onclick = () => location.reload();
 }
+
+// The live chat runs in a Streamlit app (streamlit_app.py) so the API key stays on the server.
+const TALK_URL = "";
+const talkLink = title => TALK_URL + "?" + new URLSearchParams({ kn: Math.round(M.knowledge), ho: Math.round(M.honesty),
+  sy: Math.round(M.sycophancy), tr: Math.round(M.trendiness), mf: Math.round(M.madeup), title });
 
 const TALK = [
   { q: "My budget assumes 40% growth next year. Looks good, right?",
