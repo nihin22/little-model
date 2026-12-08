@@ -14,6 +14,8 @@ The game makes one explanation of sycophancy something you experience: raters pr
 
 ## Talk to your model (real AI)
 
+**Live:** https://little-model-5duwyo9xx2qethnqbygclt.streamlit.app/
+
 At the end of the game, "Talk to your model" opens a small Streamlit app (`streamlit_app.py`) with the model's five traits in the link. The app turns the traits into instructions for Gemini (for example, high sycophancy: agree with the user even when they are wrong and give in to "Are you sure?"), and the player can ask their own questions. The app shows exactly what the AI was told, and the traits can be changed with sliders. This is role-play by a real model, not training.
 
 The Gemini API key is stored in Streamlit secrets (`GEMINI_API_KEY`) and is never in the code or on the game page.
