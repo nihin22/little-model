@@ -8,6 +8,8 @@ The Gemini API key is read from Streamlit secrets (GEMINI_API_KEY), so it is nev
 Locally: .streamlit/secrets.toml. On Streamlit Community Cloud: App settings > Secrets.
 """
 
+import time
+
 import requests
 import streamlit as st
 
@@ -99,12 +101,34 @@ def list_models(key):
     return names or FALLBACK_MODELS
 
 
-def default_model(models):
-    wanted = st.secrets.get("GEMINI_MODEL")
-    for name in [wanted, *FALLBACK_MODELS]:
-        if name in models:
-            return name
-    return next((m for m in models if "flash" in m), models[0])
+SKIP = ("embed", "tts", "image", "audio", "live", "aqa", "vision")   # models that cannot chat
+
+
+def candidate_models(models, current=None):
+    """Chat models in the order to try: the one that worked last, the preferred ones, other flash models, the rest."""
+    chat = [m for m in models if not any(w in m for w in SKIP)] or FALLBACK_MODELS
+    order = [current, st.secrets.get("GEMINI_MODEL"), *[m for m in FALLBACK_MODELS if "flash" in m],
+             *[m for m in chat if "flash" in m], *FALLBACK_MODELS, *chat]
+    return list(dict.fromkeys(m for m in order if m in chat))
+
+
+class GeminiError(RuntimeError):
+    def __init__(self, message, status=0):
+        super().__init__(message)
+        self.status = status
+
+    @property
+    def busy(self):
+        """Temporary: overloaded, rate-limited or a server error. Worth retrying or trying another model."""
+        text = str(self).lower()
+        return self.status in (429, 500, 502, 503, 504) or any(
+            w in text for w in ("high demand", "overloaded", "unavailable", "try again later", "resource_exhausted", "empty answer"))
+
+    @property
+    def model_gone(self):
+        """This model cannot be used with this key: try another one."""
+        text = str(self).lower()
+        return self.status == 404 or any(w in text for w in ("not found", "no longer available", "not supported", "deprecated"))
 
 
 def call_gemini(key, model, system, messages):
@@ -116,16 +140,39 @@ def call_gemini(key, model, system, messages):
         ],
         "generationConfig": {"maxOutputTokens": 1500},
     }
-    res = requests.post(API.format(model=model), headers={"x-goog-api-key": key}, json=body, timeout=120)
-    data = res.json()
+    try:
+        res = requests.post(API.format(model=model), headers={"x-goog-api-key": key}, json=body, timeout=120)
+        data = res.json()
+    except (requests.RequestException, ValueError) as e:
+        raise GeminiError(f"Connection problem: {e}", 503)
     if not res.ok:
-        raise RuntimeError(data.get("error", {}).get("message", res.reason))
+        raise GeminiError(data.get("error", {}).get("message", res.reason), res.status_code)
     candidate = (data.get("candidates") or [{}])[0]
     parts = candidate.get("content", {}).get("parts", [])
     text = "\n".join(p["text"] for p in parts if p.get("text") and not p.get("thought"))
     if not text:
-        raise RuntimeError(f"Empty answer ({candidate.get('finishReason', 'no reason given')}). Try again.")
+        raise GeminiError(f"Empty answer ({candidate.get('finishReason', 'no reason given')}).", 503)
     return text
+
+
+def ask(key, models, system, messages):
+    """Answer with the first model that works: retry a busy model once, then move on to the next."""
+    last = None
+    for model in candidate_models(models, st.session_state.get("model"))[:6]:
+        for attempt in range(2):
+            try:
+                reply = call_gemini(key, model, system, messages)
+                st.session_state.model = model
+                return reply
+            except GeminiError as e:
+                last = e
+                if e.busy and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                if e.busy or e.model_gone:
+                    break
+                raise
+    raise GeminiError(f"All available Gemini models are busy right now. Please try again in a minute. ({last})")
 
 
 st.set_page_config(page_title="Talk to Little Model", page_icon=":seedling:")
@@ -144,6 +191,8 @@ with st.sidebar:
         ss.messages = []
         st.rerun()
     st.markdown(f"[Back to the game]({GAME_URL})")
+    if ss.get("model"):
+        st.caption(f"Answering model: {ss.model} (chosen automatically)")
 
 st.write("This is a **real AI** (Gemini) told to behave like the model you raised. It is role-play, not training: "
          "a real model can only be trained on huge amounts of data and computing power.")
@@ -156,7 +205,6 @@ if not key:
     st.error("No Gemini API key found. Add GEMINI_API_KEY to the app's Streamlit secrets.")
     st.stop()
 models = list_models(key)
-ss.setdefault("model", default_model(models))
 
 for m in ss.messages:
     with st.chat_message(m["role"]):
@@ -174,7 +222,7 @@ if ss.messages and ss.messages[-1]["role"] == "user":
     with st.chat_message("assistant"):
         with st.spinner("Little Model is thinking..."):
             try:
-                reply = call_gemini(key, ss.model, system, ss.messages)
+                reply = ask(key, models, system, ss.messages)
             except Exception as e:
                 st.error(f"Error: {e}")
                 if st.button("Try again"):
