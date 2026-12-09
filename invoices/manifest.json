@@ -1,0 +1,1382 @@
+{
+ "months": [
+  [
+   {
+    "file": "01-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Fællesudgifter januar Husleje januar kontorlokaler",
+    "total": 19219.34,
+    "vat": 3843.87,
+    "date": "2026-01-01"
+   },
+   {
+    "file": "01-02.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Microsoft Ireland Operations Ltd",
+    "text": "Microsoft Ireland Operations Ltd Microsoft 365 Business Standard Azure consumption",
+    "total": 2335.14,
+    "vat": 0.0,
+    "date": "2026-01-03"
+   },
+   {
+    "file": "01-03.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Taxa 4x35",
+    "text": "Taxa 4x35 Taxi lufthavn",
+    "total": 192.67,
+    "vat": 38.53,
+    "date": "2026-01-05"
+   },
+   {
+    "file": "01-04.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "Restaurant Kok & Vin",
+    "text": "Restaurant Kok & Vin Kundemiddag 4 couverts",
+    "total": 2013.88,
+    "vat": 402.78,
+    "date": "2026-01-07"
+   },
+   {
+    "file": "01-05.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Office supplies",
+    "bo": "Office supplies",
+    "isNew": false,
+    "supplier": "Lyreco Danmark A/S",
+    "text": "Lyreco Danmark A/S Kopipapir A4 5 pakker Kuglepenne og blokke",
+    "total": 467.93,
+    "vat": 93.59,
+    "date": "2026-01-09"
+   },
+   {
+    "file": "01-06.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Instagram ads campaign",
+    "total": 5451.22,
+    "vat": 0.0,
+    "date": "2026-01-11"
+   },
+   {
+    "file": "01-07.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Phone & internet",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "TDC Erhverv",
+    "text": "TDC Erhverv Fiber internet 1000/1000 januar",
+    "total": 1103.52,
+    "vat": 220.7,
+    "date": "2026-01-13"
+   },
+   {
+    "file": "01-08.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Office supplies",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Netto",
+    "text": "Netto Mælk og kaffefiltre Kaffe til kontoret",
+    "total": 99.0,
+    "vat": 19.8,
+    "date": "2026-01-15"
+   },
+   {
+    "file": "01-09.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Other",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Tryg Forsikring A/S",
+    "text": "Tryg Forsikring A/S Bankgebyr og forsikring",
+    "total": 2328.3,
+    "vat": 465.66,
+    "date": "2026-01-17"
+   },
+   {
+    "file": "01-10.pdf",
+    "kind": "scan",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "DSB",
+    "text": "DSB Togbillet Odense - København",
+    "total": 624.32,
+    "vat": 124.86,
+    "date": "2026-01-19"
+   },
+   {
+    "file": "01-11.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Ireland Limited",
+    "text": "Google Ireland Limited Google Ads campaign",
+    "total": 2531.06,
+    "vat": 0.0,
+    "date": "2026-01-21"
+   },
+   {
+    "file": "01-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps",
+    "total": 506.69,
+    "vat": 0.0,
+    "date": "2026-01-23"
+   }
+  ],
+  [
+   {
+    "file": "02-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Husleje februar kontorlokaler Fællesudgifter februar",
+    "total": 20766.66,
+    "vat": 4153.33,
+    "date": "2026-02-01"
+   },
+   {
+    "file": "02-02.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Travel",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Hotel Scandic Aarhus City",
+    "text": "Hotel Scandic Aarhus City Hotelværelse inkl. morgenmad Overnatning 1 nat enkeltværelse",
+    "total": 1941.97,
+    "vat": 388.39,
+    "date": "2026-02-03"
+   },
+   {
+    "file": "02-03.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "LinkedIn Ireland Unlimited",
+    "text": "LinkedIn Ireland Unlimited LinkedIn ads campaign",
+    "total": 3925.68,
+    "vat": 0.0,
+    "date": "2026-02-05"
+   },
+   {
+    "file": "02-04.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Other",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Tryg Forsikring A/S",
+    "text": "Tryg Forsikring A/S Erhvervsforsikring kvartal Bankgebyr og forsikring",
+    "total": 1656.43,
+    "vat": 331.29,
+    "date": "2026-02-07"
+   },
+   {
+    "file": "02-05.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Office supplies",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "IKEA Odense",
+    "text": "IKEA Odense Kontorstol MARKUS Reol BILLY til kontor",
+    "total": 1095.46,
+    "vat": 219.09,
+    "date": "2026-02-09"
+   },
+   {
+    "file": "02-06.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps",
+    "total": 392.06,
+    "vat": 0.0,
+    "date": "2026-02-11"
+   },
+   {
+    "file": "02-07.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps Adobe Acrobat Pro licence",
+    "total": 283.43,
+    "vat": 0.0,
+    "date": "2026-02-13"
+   },
+   {
+    "file": "02-08.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Travel",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "SAS Scandinavian Airlines",
+    "text": "SAS Scandinavian Airlines Flybillet KØB - OSL tur/retur",
+    "total": 2302.99,
+    "vat": 460.6,
+    "date": "2026-02-15"
+   },
+   {
+    "file": "02-09.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Software & IT",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "e-conomic international A/S",
+    "text": "e-conomic international A/S e-conomic tilkøb lønmodul e-conomic abonnement februar",
+    "total": 830.48,
+    "vat": 166.1,
+    "date": "2026-02-17"
+   },
+   {
+    "file": "02-10.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Phone & internet",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "TDC Erhverv",
+    "text": "TDC Erhverv Mobilabonnement erhverv februar",
+    "total": 1163.94,
+    "vat": 232.79,
+    "date": "2026-02-19"
+   },
+   {
+    "file": "02-11.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "LinkedIn Ireland Unlimited",
+    "text": "LinkedIn Ireland Unlimited LinkedIn sponsored content ads LinkedIn ads campaign",
+    "total": 1999.44,
+    "vat": 0.0,
+    "date": "2026-02-21"
+   },
+   {
+    "file": "02-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Ireland Limited",
+    "text": "Google Ireland Limited Google Ads search campaign Google Ads campaign",
+    "total": 3767.24,
+    "vat": 0.0,
+    "date": "2026-02-23"
+   }
+  ],
+  [
+   {
+    "file": "03-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Fællesudgifter marts",
+    "total": 20620.09,
+    "vat": 4124.02,
+    "date": "2026-03-01"
+   },
+   {
+    "file": "03-02.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Software & IT",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "e-conomic international A/S",
+    "text": "e-conomic international A/S e-conomic tilkøb lønmodul",
+    "total": 667.09,
+    "vat": 133.42,
+    "date": "2026-03-03"
+   },
+   {
+    "file": "03-03.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Ireland Limited",
+    "text": "Google Ireland Limited Google Ads search campaign Google Ads campaign",
+    "total": 4121.7,
+    "vat": 0.0,
+    "date": "2026-03-05"
+   },
+   {
+    "file": "03-04.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Office supplies",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Netto",
+    "text": "Netto Kaffe til kontoret",
+    "total": 199.57,
+    "vat": 39.91,
+    "date": "2026-03-07"
+   },
+   {
+    "file": "03-05.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Office supplies",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Netto",
+    "text": "Netto Mælk og kaffefiltre",
+    "total": 112.81,
+    "vat": 22.56,
+    "date": "2026-03-09"
+   },
+   {
+    "file": "03-06.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Software & IT",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "e-conomic international A/S",
+    "text": "e-conomic international A/S e-conomic tilkøb lønmodul e-conomic abonnement marts",
+    "total": 536.94,
+    "vat": 107.39,
+    "date": "2026-03-11"
+   },
+   {
+    "file": "03-07.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Travel",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "SAS Scandinavian Airlines",
+    "text": "SAS Scandinavian Airlines Flybillet KØB - OSL tur/retur Flybillet KØB - ARN",
+    "total": 2309.51,
+    "vat": 461.9,
+    "date": "2026-03-13"
+   },
+   {
+    "file": "03-08.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Instagram ads campaign",
+    "total": 5940.74,
+    "vat": 0.0,
+    "date": "2026-03-15"
+   },
+   {
+    "file": "03-09.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Software & IT",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "e-conomic international A/S",
+    "text": "e-conomic international A/S e-conomic tilkøb lønmodul e-conomic abonnement marts",
+    "total": 729.72,
+    "vat": 145.94,
+    "date": "2026-03-17"
+   },
+   {
+    "file": "03-10.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Office supplies",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "IKEA Odense",
+    "text": "IKEA Odense Reol BILLY til kontor Kontorstol MARKUS",
+    "total": 2512.72,
+    "vat": 502.54,
+    "date": "2026-03-19"
+   },
+   {
+    "file": "03-11.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Other",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Tryg Forsikring A/S",
+    "text": "Tryg Forsikring A/S Erhvervsforsikring kvartal Bankgebyr og forsikring",
+    "total": 2151.13,
+    "vat": 430.23,
+    "date": "2026-03-21"
+   },
+   {
+    "file": "03-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Ireland Limited",
+    "text": "Google Ireland Limited Google Ads campaign Google Ads search campaign",
+    "total": 5732.73,
+    "vat": 0.0,
+    "date": "2026-03-23"
+   },
+   {
+    "file": "03-13.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Office supplies",
+    "bo": "Office supplies",
+    "isNew": false,
+    "supplier": "Lyreco Danmark A/S",
+    "text": "Lyreco Danmark A/S Kuglepenne og blokke",
+    "total": 642.72,
+    "vat": 128.54,
+    "date": "2026-03-25"
+   },
+   {
+    "file": "03-14.pdf",
+    "kind": "scan",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Instagram ads campaign Facebook ads campaign",
+    "total": 1877.78,
+    "vat": 0.0,
+    "date": "2026-03-27"
+   }
+  ],
+  [
+   {
+    "file": "04-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Fællesudgifter april",
+    "total": 20095.84,
+    "vat": 4019.17,
+    "date": "2026-04-01"
+   },
+   {
+    "file": "04-02.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Wolt",
+    "text": "Wolt Frokost levering møde",
+    "total": 468.52,
+    "vat": 93.7,
+    "date": "2026-04-03"
+   },
+   {
+    "file": "04-03.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Phone & internet",
+    "isNew": true,
+    "supplier": "Zoom Video Communications Inc",
+    "text": "Zoom Video Communications Inc Zoom Pro video licence Zoom webinar licence",
+    "total": 658.92,
+    "vat": 0.0,
+    "date": "2026-04-05"
+   },
+   {
+    "file": "04-04.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering kundebesøg",
+    "total": 242.16,
+    "vat": 48.43,
+    "date": "2026-04-07"
+   },
+   {
+    "file": "04-05.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp Standard newsletter plan",
+    "total": 112.24,
+    "vat": 0.0,
+    "date": "2026-04-09"
+   },
+   {
+    "file": "04-06.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Other",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Tryg Forsikring A/S",
+    "text": "Tryg Forsikring A/S Bankgebyr og forsikring",
+    "total": 1171.04,
+    "vat": 234.21,
+    "date": "2026-04-11"
+   },
+   {
+    "file": "04-07.pdf",
+    "kind": "scan",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps",
+    "total": 554.26,
+    "vat": 0.0,
+    "date": "2026-04-13"
+   },
+   {
+    "file": "04-08.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp email campaign",
+    "total": 173.53,
+    "vat": 0.0,
+    "date": "2026-04-15"
+   },
+   {
+    "file": "04-09.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Facebook ads campaign",
+    "total": 4402.39,
+    "vat": 0.0,
+    "date": "2026-04-17"
+   },
+   {
+    "file": "04-10.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Microsoft Ireland Operations Ltd",
+    "text": "Microsoft Ireland Operations Ltd Azure consumption Microsoft 365 Business Standard",
+    "total": 2001.46,
+    "vat": 0.0,
+    "date": "2026-04-19"
+   },
+   {
+    "file": "04-11.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering kundebesøg",
+    "total": 86.13,
+    "vat": 17.23,
+    "date": "2026-04-21"
+   },
+   {
+    "file": "04-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Microsoft Ireland Operations Ltd",
+    "text": "Microsoft Ireland Operations Ltd Microsoft 365 Business Standard Azure consumption",
+    "total": 1450.79,
+    "vat": 0.0,
+    "date": "2026-04-23"
+   },
+   {
+    "file": "04-13.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Travel",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Hotel Scandic Aarhus City",
+    "text": "Hotel Scandic Aarhus City Overnatning 1 nat enkeltværelse",
+    "total": 2009.73,
+    "vat": 401.95,
+    "date": "2026-04-25"
+   },
+   {
+    "file": "04-14.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Taxa 4x35",
+    "text": "Taxa 4x35 Taxi lufthavn",
+    "total": 170.99,
+    "vat": 34.2,
+    "date": "2026-04-27"
+   },
+   {
+    "file": "04-15.pdf",
+    "kind": "scan",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Ireland Limited",
+    "text": "Google Ireland Limited Google Ads search campaign",
+    "total": 5247.14,
+    "vat": 0.0,
+    "date": "2026-04-28"
+   },
+   {
+    "file": "04-16.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer",
+    "total": 226.35,
+    "vat": 45.27,
+    "date": "2026-04-28"
+   }
+  ],
+  [
+   {
+    "file": "05-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Husleje maj kontorlokaler Fællesudgifter maj",
+    "total": 19439.99,
+    "vat": 3888.0,
+    "date": "2026-05-01"
+   },
+   {
+    "file": "05-02.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps Adobe Acrobat Pro licence",
+    "total": 557.63,
+    "vat": 0.0,
+    "date": "2026-05-03"
+   },
+   {
+    "file": "05-03.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp Standard newsletter plan",
+    "total": 745.89,
+    "vat": 0.0,
+    "date": "2026-05-05"
+   },
+   {
+    "file": "05-04.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp Standard newsletter plan",
+    "total": 155.75,
+    "vat": 0.0,
+    "date": "2026-05-07"
+   },
+   {
+    "file": "05-05.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Travel",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Hotel Scandic Aarhus City",
+    "text": "Hotel Scandic Aarhus City Overnatning 1 nat enkeltværelse",
+    "total": 2212.92,
+    "vat": 442.58,
+    "date": "2026-05-09"
+   },
+   {
+    "file": "05-06.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer",
+    "total": 238.8,
+    "vat": 47.76,
+    "date": "2026-05-11"
+   },
+   {
+    "file": "05-07.pdf",
+    "kind": "scan",
+    "layout": "A",
+    "acc": "Office supplies",
+    "bo": "Office supplies",
+    "isNew": false,
+    "supplier": "Lyreco Danmark A/S",
+    "text": "Lyreco Danmark A/S Kopipapir A4 5 pakker",
+    "total": 669.6,
+    "vat": 133.92,
+    "date": "2026-05-13"
+   },
+   {
+    "file": "05-08.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Office supplies",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "IKEA Odense",
+    "text": "IKEA Odense Kontorstol MARKUS",
+    "total": 1378.26,
+    "vat": 275.65,
+    "date": "2026-05-15"
+   },
+   {
+    "file": "05-09.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Wolt",
+    "text": "Wolt Madlevering kundemøde",
+    "total": 767.19,
+    "vat": 153.44,
+    "date": "2026-05-17"
+   },
+   {
+    "file": "05-10.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp email campaign Mailchimp Standard newsletter plan",
+    "total": 718.99,
+    "vat": 0.0,
+    "date": "2026-05-19"
+   },
+   {
+    "file": "05-11.pdf",
+    "kind": "text",
+    "layout": "B",
+    "acc": "Software & IT",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "e-conomic international A/S",
+    "text": "e-conomic international A/S e-conomic tilkøb lønmodul",
+    "total": 868.12,
+    "vat": 173.62,
+    "date": "2026-05-21"
+   },
+   {
+    "file": "05-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Phone & internet",
+    "isNew": true,
+    "supplier": "Zoom Video Communications Inc",
+    "text": "Zoom Video Communications Inc Zoom webinar licence Zoom Pro video licence",
+    "total": 354.56,
+    "vat": 0.0,
+    "date": "2026-05-23"
+   },
+   {
+    "file": "05-13.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Adobe Systems Software Ireland Ltd",
+    "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps",
+    "total": 607.99,
+    "vat": 0.0,
+    "date": "2026-05-25"
+   },
+   {
+    "file": "05-14.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Travel",
+    "bo": "Meals & entertainment",
+    "isNew": false,
+    "supplier": "Hotel Scandic Aarhus City",
+    "text": "Hotel Scandic Aarhus City Hotelværelse inkl. morgenmad Overnatning 1 nat enkeltværelse",
+    "total": 2193.22,
+    "vat": 438.64,
+    "date": "2026-05-27"
+   },
+   {
+    "file": "05-15.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "Restaurant Kok & Vin",
+    "text": "Restaurant Kok & Vin Kundemiddag 4 couverts",
+    "total": 735.45,
+    "vat": 147.09,
+    "date": "2026-05-28"
+   },
+   {
+    "file": "05-16.pdf",
+    "kind": "scan",
+    "layout": "B",
+    "acc": "Office supplies",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "IKEA Odense",
+    "text": "IKEA Odense Kontorstol MARKUS",
+    "total": 2765.53,
+    "vat": 553.11,
+    "date": "2026-05-28"
+   }
+  ],
+  [
+   {
+    "file": "06-01.pdf",
+    "kind": "text",
+    "layout": "A",
+    "acc": "Rent",
+    "bo": "Rent",
+    "isNew": false,
+    "supplier": "Ejendomsselskabet Nord A/S",
+    "text": "Ejendomsselskabet Nord A/S Husleje juni kontorlokaler Fællesudgifter juni",
+    "total": 20708.11,
+    "vat": 4141.62,
+    "date": "2026-06-01"
+   },
+   {
+    "file": "06-02.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer",
+    "total": 221.22,
+    "vat": 44.24,
+    "date": "2026-06-03"
+   },
+   {
+    "file": "06-03.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer",
+    "total": 49.88,
+    "vat": 9.98,
+    "date": "2026-06-05"
+   },
+   {
+    "file": "06-04.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer Parkering kundebesøg",
+    "total": 112.79,
+    "vat": 22.56,
+    "date": "2026-06-07"
+   },
+   {
+    "file": "06-05.pdf",
+    "kind": "scan",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Instagram ads campaign",
+    "total": 3794.07,
+    "vat": 0.0,
+    "date": "2026-06-09"
+   },
+   {
+    "file": "06-06.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "Restaurant Kok & Vin",
+    "text": "Restaurant Kok & Vin Kundemiddag 4 couverts Frokost forretningsmøde",
+    "total": 1549.13,
+    "vat": 309.83,
+    "date": "2026-06-11"
+   },
+   {
+    "file": "06-07.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Marketing",
+    "isNew": false,
+    "supplier": "Meta Platforms Ireland Ltd",
+    "text": "Meta Platforms Ireland Ltd Facebook ads campaign",
+    "total": 4692.22,
+    "vat": 0.0,
+    "date": "2026-06-13"
+   },
+   {
+    "file": "06-08.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Wolt",
+    "text": "Wolt Frokost levering møde",
+    "total": 416.13,
+    "vat": 83.23,
+    "date": "2026-06-15"
+   },
+   {
+    "file": "06-09.pdf",
+    "kind": "scan",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Travel",
+    "isNew": false,
+    "supplier": "DSB",
+    "text": "DSB Rejsekort optankning Togbillet Odense - København",
+    "total": 226.45,
+    "vat": 45.29,
+    "date": "2026-06-17"
+   },
+   {
+    "file": "06-10.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Phone & internet",
+    "isNew": true,
+    "supplier": "Zoom Video Communications Inc",
+    "text": "Zoom Video Communications Inc Zoom webinar licence Zoom Pro video licence",
+    "total": 294.15,
+    "vat": 0.0,
+    "date": "2026-06-19"
+   },
+   {
+    "file": "06-11.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Microsoft Ireland Operations Ltd",
+    "text": "Microsoft Ireland Operations Ltd Microsoft 365 Business Standard Azure consumption",
+    "total": 955.89,
+    "vat": 0.0,
+    "date": "2026-06-21"
+   },
+   {
+    "file": "06-12.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Software & IT",
+    "isNew": false,
+    "supplier": "Google Cloud EMEA Limited",
+    "text": "Google Cloud EMEA Limited Google Workspace Business Starter",
+    "total": 504.01,
+    "vat": 0.0,
+    "date": "2026-06-23"
+   },
+   {
+    "file": "06-13.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp email campaign Mailchimp Standard newsletter plan",
+    "total": 672.59,
+    "vat": 0.0,
+    "date": "2026-06-25"
+   },
+   {
+    "file": "06-14.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Marketing",
+    "bo": "Software & IT",
+    "isNew": true,
+    "supplier": "Mailchimp (Intuit Inc)",
+    "text": "Mailchimp (Intuit Inc) Mailchimp Standard newsletter plan",
+    "total": 170.22,
+    "vat": 0.0,
+    "date": "2026-06-27"
+   },
+   {
+    "file": "06-15.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Q-Park Danmark",
+    "text": "Q-Park Danmark Parkering 3 timer",
+    "total": 126.09,
+    "vat": 25.22,
+    "date": "2026-06-28"
+   },
+   {
+    "file": "06-16.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Travel",
+    "bo": "Other",
+    "isNew": false,
+    "supplier": "Taxa 4x35",
+    "text": "Taxa 4x35 Taxikørsel",
+    "total": 360.06,
+    "vat": 72.01,
+    "date": "2026-06-28"
+   },
+   {
+    "file": "06-17.pdf",
+    "kind": "text",
+    "layout": "D",
+    "acc": "Software & IT",
+    "bo": "Phone & internet",
+    "isNew": true,
+    "supplier": "Zoom Video Communications Inc",
+    "text": "Zoom Video Communications Inc Zoom webinar licence",
+    "total": 498.94,
+    "vat": 0.0,
+    "date": "2026-06-28"
+   },
+   {
+    "file": "06-18.jpg",
+    "kind": "photo",
+    "layout": "C",
+    "acc": "Meals & entertainment",
+    "bo": "Other",
+    "isNew": true,
+    "supplier": "Wolt",
+    "text": "Wolt Frokost levering møde Madlevering kundemøde",
+    "total": 240.99,
+    "vat": 48.2,
+    "date": "2026-06-28"
+   }
+  ]
+ ],
+ "test": [
+  {
+   "acc": "Rent",
+   "text": "Ejendomsselskabet Nord A/S Fællesudgifter juli",
+   "total": 20533.39
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Microsoft Ireland Operations Ltd Microsoft 365 Business Standard Azure consumption",
+   "total": 456.42
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Google Cloud EMEA Limited Google Cloud storage",
+   "total": 644.95
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Adobe Systems Software Ireland Ltd Adobe Creative Cloud All Apps",
+   "total": 579.97
+  },
+  {
+   "acc": "Software & IT",
+   "text": "e-conomic international A/S e-conomic tilkøb lønmodul e-conomic abonnement juli",
+   "total": 1041.14
+  },
+  {
+   "acc": "Travel",
+   "text": "DSB Togbillet Odense - København",
+   "total": 175.74
+  },
+  {
+   "acc": "Travel",
+   "text": "SAS Scandinavian Airlines Flybillet KØB - OSL tur/retur",
+   "total": 2902.21
+  },
+  {
+   "acc": "Travel",
+   "text": "Taxa 4x35 Taxi lufthavn Taxikørsel",
+   "total": 418.41
+  },
+  {
+   "acc": "Travel",
+   "text": "Hotel Scandic Aarhus City Overnatning 1 nat enkeltværelse",
+   "total": 2044.3
+  },
+  {
+   "acc": "Meals & entertainment",
+   "text": "Restaurant Kok & Vin Frokost forretningsmøde",
+   "total": 1957.57
+  },
+  {
+   "acc": "Office supplies",
+   "text": "Lyreco Danmark A/S Kuglepenne og blokke",
+   "total": 710.35
+  },
+  {
+   "acc": "Office supplies",
+   "text": "Netto Mælk og kaffefiltre",
+   "total": 150.66
+  },
+  {
+   "acc": "Office supplies",
+   "text": "IKEA Odense Kontorstol MARKUS",
+   "total": 1075.06
+  },
+  {
+   "acc": "Marketing",
+   "text": "Meta Platforms Ireland Ltd Facebook ads campaign",
+   "total": 1711.47
+  },
+  {
+   "acc": "Marketing",
+   "text": "Google Ireland Limited Google Ads campaign",
+   "total": 5367.73
+  },
+  {
+   "acc": "Marketing",
+   "text": "LinkedIn Ireland Unlimited LinkedIn ads campaign LinkedIn sponsored content ads",
+   "total": 3660.33
+  },
+  {
+   "acc": "Phone & internet",
+   "text": "TDC Erhverv Mobilabonnement erhverv juli",
+   "total": 395.49
+  },
+  {
+   "acc": "Other",
+   "text": "Tryg Forsikring A/S Erhvervsforsikring kvartal",
+   "total": 1623.46
+  },
+  {
+   "acc": "Meals & entertainment",
+   "text": "Wolt Frokost levering møde Madlevering kundemøde",
+   "total": 978.17
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Zoom Video Communications Inc Zoom webinar licence",
+   "total": 484.54
+  },
+  {
+   "acc": "Travel",
+   "text": "Q-Park Danmark Parkering kundebesøg Parkering 3 timer",
+   "total": 212.64
+  },
+  {
+   "acc": "Marketing",
+   "text": "Mailchimp (Intuit Inc) Mailchimp email campaign",
+   "total": 746.62
+  },
+  {
+   "acc": "Rent",
+   "text": "Ejendomsselskabet Nord A/S Fællesudgifter juli",
+   "total": 19738.24
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Microsoft Ireland Operations Ltd Microsoft 365 Business Standard Azure consumption",
+   "total": 345.89
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Google Cloud EMEA Limited Google Workspace Business Starter Google Cloud storage",
+   "total": 853.11
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Adobe Systems Software Ireland Ltd Adobe Acrobat Pro licence",
+   "total": 631.77
+  },
+  {
+   "acc": "Software & IT",
+   "text": "e-conomic international A/S e-conomic abonnement juli",
+   "total": 1053.88
+  },
+  {
+   "acc": "Travel",
+   "text": "DSB Rejsekort optankning",
+   "total": 178.74
+  },
+  {
+   "acc": "Travel",
+   "text": "SAS Scandinavian Airlines Flybillet KØB - OSL tur/retur",
+   "total": 4159.41
+  },
+  {
+   "acc": "Travel",
+   "text": "Taxa 4x35 Taxikørsel Taxi lufthavn",
+   "total": 350.56
+  },
+  {
+   "acc": "Travel",
+   "text": "Hotel Scandic Aarhus City Overnatning 1 nat enkeltværelse",
+   "total": 1086.86
+  },
+  {
+   "acc": "Meals & entertainment",
+   "text": "Restaurant Kok & Vin Frokost forretningsmøde",
+   "total": 1335.95
+  },
+  {
+   "acc": "Office supplies",
+   "text": "Lyreco Danmark A/S Kopipapir A4 5 pakker",
+   "total": 791.36
+  },
+  {
+   "acc": "Office supplies",
+   "text": "Netto Kaffe til kontoret",
+   "total": 83.84
+  },
+  {
+   "acc": "Office supplies",
+   "text": "IKEA Odense Kontorstol MARKUS",
+   "total": 727.76
+  },
+  {
+   "acc": "Marketing",
+   "text": "Meta Platforms Ireland Ltd Instagram ads campaign Facebook ads campaign",
+   "total": 3254.46
+  },
+  {
+   "acc": "Marketing",
+   "text": "Google Ireland Limited Google Ads search campaign",
+   "total": 1322.38
+  },
+  {
+   "acc": "Marketing",
+   "text": "LinkedIn Ireland Unlimited LinkedIn sponsored content ads",
+   "total": 3477.6
+  },
+  {
+   "acc": "Phone & internet",
+   "text": "TDC Erhverv Mobilabonnement erhverv juli Fiber internet 1000/1000 juli",
+   "total": 760.35
+  },
+  {
+   "acc": "Other",
+   "text": "Tryg Forsikring A/S Bankgebyr og forsikring Erhvervsforsikring kvartal",
+   "total": 298.31
+  },
+  {
+   "acc": "Meals & entertainment",
+   "text": "Wolt Madlevering kundemøde Frokost levering møde",
+   "total": 1328.65
+  },
+  {
+   "acc": "Software & IT",
+   "text": "Zoom Video Communications Inc Zoom Pro video licence",
+   "total": 545.32
+  },
+  {
+   "acc": "Travel",
+   "text": "Q-Park Danmark Parkering kundebesøg",
+   "total": 70.83
+  },
+  {
+   "acc": "Marketing",
+   "text": "Mailchimp (Intuit Inc) Mailchimp email campaign",
+   "total": 751.18
+  }
+ ]
+}

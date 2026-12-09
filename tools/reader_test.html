@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reader test</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="../reader.js"></script></head>
+<body><pre id="out">running...</pre>
+<script>
+// Reads every invoice in invoices/manifest.json and compares what was read with the right answers.
+(async () => {
+  const man = await (await fetch("../invoices/manifest.json")).json(), rows = [];
+  for (const inv of man.months.flat()) {
+    try {
+      const r = await READER.read("../invoices/" + inv.file);
+      rows.push({ file: inv.file, kind: inv.kind, layout: inv.layout, method: r.method, ms: r.ms, supplier: r.supplier, supplierTrue: inv.supplier,
+        total: r.total, totalTrue: inv.total, totalOk: r.total !== null && Math.abs(r.total - inv.total) < 0.01, date: r.date, dateTrue: inv.date, dateOk: r.date === inv.date,
+        words: r.words.slice(0, 12).join(" "), vatOk: r.vatOk, sure: r.sure, text: r.text.slice(0, 400) });
+    } catch (e) { rows.push({ file: inv.file, error: String(e) }); }
+    document.getElementById("out").textContent = rows.length + " done";
+  }
+  await fetch("/results", { method: "POST", body: JSON.stringify(rows) });
+  document.getElementById("out").textContent = "finished";
+})();
+</script></body></html>

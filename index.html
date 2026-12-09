@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Model</title>
-<meta name="description" content="Half a year in a finance team: train a real machine-learning model to book bank transactions, watch it take over the work, and live with the consequences of good and bad training data.">
+<meta name="description" content="Half a year in a finance team: an AI reads real PDF and photographed invoices, learns from the person using it to book them, and gradually takes over the work.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="reader.js"></script>
 <style>
 :root {
   --night: #0b1d22; --panel: rgba(12, 30, 36, .94); --panel-line: #2f6a66; --ink: #eaf7f2; --muted: #9cc3ba;
@@ -26,8 +29,10 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 #track span.done { color: var(--mint); border-color: rgba(127,224,194,.4); }
 #title { position: absolute; left: 24px; top: 52px; font: 400 52px "VT323", monospace; color: var(--amber); text-shadow: 3px 3px 0 #3b2a0b; line-height: 1; }
 #title small { display: block; font: 600 15px "Nunito", sans-serif; color: var(--muted); text-shadow: none; margin-top: 4px; }
-#brainbtn { position: absolute; left: 560px; top: 60px; font: 400 22px "VT323"; background: #2a2140; color: #e7dcff; border: 2px solid #6c5aa8; border-radius: 10px; padding: 4px 12px; cursor: pointer; }
-#brainbtn:hover { background: #3a2d5c; }
+.topbtn { position: absolute; top: 60px; font: 400 22px "VT323"; background: #2a2140; color: #e7dcff; border: 2px solid #6c5aa8; border-radius: 10px; padding: 4px 12px; cursor: pointer; }
+.topbtn:hover { background: #3a2d5c; }
+#brainbtn { left: 300px; } #ownbtn { left: 445px; background: #2a2a14; border-color: #8a7420; color: #ffe7a0; }
+#mail { position: absolute; left: 24px; top: 140px; font: 400 19px "VT323"; color: var(--muted); }
 
 .dome-label { position: absolute; top: 570px; width: 200px; text-align: center; font: 400 19px "VT323", monospace; line-height: 1; text-shadow: 1px 1px 0 #000; }
 
@@ -40,7 +45,7 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 
 #panel { position: absolute; right: 20px; top: 16px; bottom: 16px; width: 500px; background: var(--panel); border: 2px solid var(--panel-line);
          border-radius: 18px; padding: 16px 20px; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-#panel h2 { font: 400 34px "VT323", monospace; margin: 0 0 4px; color: var(--mint); line-height: 1.05; }
+#panel h2, #brain h2 { font: 400 34px "VT323", monospace; margin: 0 0 4px; color: var(--mint); line-height: 1.05; }
 #panel h3 { font: 400 25px "VT323", monospace; margin: 12px 0 4px; color: var(--amber); }
 #panel p { margin: 7px 0; line-height: 1.45; }
 .muted { color: var(--muted); font-size: 14px; }
@@ -53,11 +58,14 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 .choice button b { display: block; font: 400 24px "VT323"; color: var(--amber); }
 .choice button.on { border-color: var(--mint); background: #164a46; }
 
-.txn { background: #f3ecd2; color: #1c2a2a; border-radius: 10px; padding: 9px 14px; margin: 8px 0; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
-.txn .top { display: flex; justify-content: space-between; font: 400 18px "VT323", monospace; color: #6b6a55; }
-.txn .text { font: 700 17px "Nunito"; margin: 2px 0; letter-spacing: .3px; }
-.txn .amt { font: 400 25px "VT323", monospace; text-align: right; line-height: 1; }
-.txn .new { font: 400 17px "VT323"; color: #a0522d; }
+.doc { display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin: 8px 0; }
+.doc img { width: 150px; max-height: 200px; object-fit: cover; object-position: top; border-radius: 6px; border: 2px solid #3d6e6c; cursor: zoom-in; background: #fff; }
+.read { font-size: 13px; }
+.read div { display: flex; justify-content: space-between; border-bottom: 1px dashed #24504c; padding: 3px 0; gap: 8px; }
+.read div span:first-child { color: var(--muted); }
+.read .how { color: #b9aee0; font-size: 12px; border: 0; }
+.fix { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; }
+.fix input { width: 110px; font: 14px "Nunito"; background: #10303a; color: var(--ink); border: 1px solid #6b5a1e; border-radius: 6px; padding: 3px 6px; }
 .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .acc { font: 600 14px "Nunito"; text-align: left; padding: 7px 10px; border-radius: 10px; border: 2px solid #24504c; background: #10303a; color: var(--ink); cursor: pointer; position: relative; }
 .acc:hover { border-color: var(--mint); }
@@ -72,28 +80,30 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 .who { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; font-size: 14px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 5px 8px; }
 .who b { font: 400 19px "VT323"; }
 .learnt { font-size: 14px; background: rgba(180,156,255,.12); border-left: 3px solid #b49cff; border-radius: 6px; padding: 6px 9px; margin-top: 8px; }
-.learnt b { color: #d9ccff; }
 .ok { color: var(--mint); } .bad { color: var(--red); } .warn { color: var(--amber); }
 .inbox { display: flex; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
 .inbox .bar { flex: 1; height: 16px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid #24504c; }
 .inbox .bar i { display: block; height: 100%; }
 
 table.res { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
-table.res th, table.res td { padding: 5px 5px; border-bottom: 1px solid #24504c; text-align: right; }
+table.res th, table.res td { padding: 5px 4px; border-bottom: 1px solid #24504c; text-align: right; }
 table.res th:first-child, table.res td:first-child { text-align: left; }
 table.res th { font: 400 17px "VT323"; color: var(--muted); font-weight: 400; }
 .list { max-height: 300px; overflow: auto; border: 1px solid #24504c; border-radius: 10px; }
-.list div { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px dashed #1d3f3c; font-size: 13px; }
-.list select { font: 13px "Nunito"; background: #10303a; color: var(--ink); border: 1px solid #24504c; border-radius: 6px; padding: 3px; }
-.list select.changed { border-color: var(--amber); }
+.list div { display: grid; grid-template-columns: 1fr 100px 140px; gap: 6px; align-items: center; padding: 5px 8px; border-bottom: 1px dashed #1d3f3c; font-size: 13px; }
+.list.two div { grid-template-columns: 1fr 150px; }
+.list select, .list input { font: 13px "Nunito"; background: #10303a; color: var(--ink); border: 1px solid #24504c; border-radius: 6px; padding: 3px; width: 100%; }
+.list .changed { border-color: var(--amber); }
 .lesson { background: rgba(127,224,194,.08); border-left: 3px solid var(--mint); padding: 7px 10px; border-radius: 6px; margin: 7px 0; font-size: 14px; }
 .event { background: rgba(255,207,107,.1); border-left: 3px solid var(--amber); padding: 7px 10px; border-radius: 6px; margin: 7px 0; font-size: 14px; }
 canvas.curve { width: 100%; height: 120px; background: #08181c; border-radius: 10px; border: 1px solid #24504c; display: block; margin-top: 6px; }
 .legend { display: flex; gap: 14px; font: 400 17px "VT323"; margin-top: 3px; }
+.progress { height: 14px; border-radius: 7px; background: #0e2a2f; border: 1px solid #24504c; overflow: hidden; margin: 8px 0; }
+.progress i { display: block; height: 100%; background: var(--amber); width: 0; transition: width .3s; }
 
 #brain { display: none; position: absolute; right: 20px; top: 16px; bottom: 16px; width: 500px; background: #1a1430; border: 2px solid #6c5aa8; border-radius: 18px;
          padding: 16px 20px; overflow: auto; z-index: 5; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-#brain h2 { font: 400 34px "VT323"; color: #d9ccff; margin: 0; }
+#brain h2 { color: #d9ccff; }
 #brain .tabs { display: flex; gap: 6px; margin: 8px 0; }
 #brain .tabs button { font: 400 20px "VT323"; background: #2a2140; color: #b9aee0; border: 2px solid #4a3a72; border-radius: 8px; padding: 2px 10px; cursor: pointer; }
 #brain .tabs button.on { background: #6c5aa8; color: #fff; }
@@ -103,6 +113,8 @@ canvas.curve { width: 100%; height: 120px; background: #08181c; border-radius: 1
 .chip { font: 600 12px "Nunito"; padding: 2px 7px; border-radius: 999px; background: #2a2140; border: 1px solid #4a3a72; color: #e7dcff; }
 .chip.bad { border-color: #ff7a6b; color: #ffb3a8; }
 .chip.fresh { box-shadow: 0 0 0 2px #ffcf6b; }
+#viewer { display: none; position: absolute; inset: 0; background: rgba(5,10,14,.85); z-index: 9; align-items: center; justify-content: center; cursor: zoom-out; }
+#viewer img { max-width: 70%; max-height: 92%; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 0; text-align: center; color: var(--muted); font: 13px Nunito; padding: 6px; }
 @media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
 </style>
@@ -111,14 +123,18 @@ canvas.curve { width: 100%; height: 120px; background: #08181c; border-radius: 1
 <div id="viewport"><div id="stage">
   <canvas id="scene" width="320" height="180"></canvas>
   <div id="track"></div>
-  <div id="title">Little Model<small>Half a year in the finance team. Your AI learns from you, and takes over.</small></div>
-  <button id="brainbtn">Inside the AIs</button>
+  <div id="title">Little Model<small>Half a year in the finance team. Your AI reads the invoices, learns from you, and takes over.</small></div>
+  <button id="brainbtn" class="topbtn">Inside the AIs</button>
+  <button id="ownbtn" class="topbtn">Try your own invoice</button>
+  <input type="file" id="ownfile" accept=".pdf,.jpg,.jpeg,.png" hidden>
+  <div id="mail"></div>
   <div class="dome-label" style="left:52px;color:var(--ida)">Ida · Aarhus</div>
   <div class="dome-label" style="left:300px;color:var(--you)">You · Odense</div>
   <div class="dome-label" style="left:548px;color:var(--bo)">Bo · Copenhagen</div>
   <div id="stats"></div>
   <section id="panel"></section>
   <section id="brain"></section>
+  <div id="viewer"><img alt="Invoice"></div>
 </div></div>
 <div id="rotate">Turn your phone sideways for the full lab.</div>
 
@@ -126,69 +142,29 @@ canvas.curve { width: 100%; height: 120px; background: #08181c; border-radius: 1
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = v => v.toLocaleString("da-DK", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmt = v => v === null || v === undefined ? "?" : v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = v => v.toLocaleString("da-DK", { maximumFractionDigits: 0 });
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------------------------------------------------------------------------------------------
-// Accounts and bank transactions (fictional). Each merchant has the correct account and the
-// account Bo, the busy colleague, tends to use. The last four only appear from April.
-// ---------------------------------------------------------------------------------------------
 const ACCOUNTS = ["Rent", "Software & IT", "Travel", "Meals & entertainment", "Office supplies", "Marketing", "Phone & internet", "Other"];
 const MEALS = "Meals & entertainment";
-const MERCHANTS = [
-  { texts: ["HUSLEJE EJENDOMSSELSKABET NORD", "EJENDOMSSELSKABET NORD A/S LEJE"], acc: "Rent", bo: "Rent", amt: [18500, 21000] },
-  { texts: ["MICROSOFT*365 BUSINESS", "MICROSOFT AZURE"], acc: "Software & IT", bo: "Software & IT", amt: [300, 2400] },
-  { texts: ["GOOGLE*WORKSPACE", "GOOGLE CLOUD"], acc: "Software & IT", bo: "Software & IT", amt: [150, 900] },
-  { texts: ["ADOBE *CREATIVE CLOUD", "ADOBE ACROBAT PRO"], acc: "Software & IT", bo: "Marketing", amt: [180, 650] },
-  { texts: ["E-CONOMIC ABONNEMENT", "E-CONOMIC TILKOEB"], acc: "Software & IT", bo: "Other", amt: [400, 1100] },
-  { texts: ["DSB ODENSE KOBENHAVN", "DSB REJSEKORT"], acc: "Travel", bo: "Travel", amt: [120, 650] },
-  { texts: ["SAS FLY KASTRUP", "SAS EUROBONUS REJSE"], acc: "Travel", bo: "Travel", amt: [900, 4800] },
-  { texts: ["UBER *TRIP", "TAXA 4X35 TAXI", "CABONLINE TAXI"], acc: "Travel", bo: "Other", amt: [90, 480] },
-  { texts: ["HOTEL SCANDIC AARHUS", "HOTEL COMWELL KOLDING"], acc: "Travel", bo: MEALS, amt: [950, 2600] },
-  { texts: ["RESTAURANT KOK & VIN", "RESTAURANT SALT KUNDEMIDDAG", "CAFE BIOGRAFEN FROKOST"], acc: MEALS, bo: "Travel", amt: [280, 2900] },
-  { texts: ["LYRECO DANMARK", "STAPLES KONTORARTIKLER"], acc: "Office supplies", bo: "Office supplies", amt: [140, 1800] },
-  { texts: ["NETTO KAFFE OG MAELK", "FOETEX KONTOR KAFFE"], acc: "Office supplies", bo: MEALS, amt: [80, 420] },
-  { texts: ["IKEA ODENSE KONTORSTOL", "IKEA TAASTRUP REOL"], acc: "Office supplies", bo: "Other", amt: [400, 3200] },
-  { texts: ["FACEBK *ADS", "META ADS KAMPAGNE"], acc: "Marketing", bo: "Marketing", amt: [500, 6000] },
-  { texts: ["GOOGLE ADS KAMPAGNE", "GOOGLE*ADS"], acc: "Marketing", bo: "Software & IT", amt: [700, 7500] },
-  { texts: ["LINKEDIN ADS", "VISTAPRINT VISITKORT"], acc: "Marketing", bo: "Marketing", amt: [300, 4000] },
-  { texts: ["TDC ERHVERV MOBIL", "TELIA MOBIL ABONNEMENT", "NORLYS FIBER INTERNET"], acc: "Phone & internet", bo: "Other", amt: [199, 1200] },
-  { texts: ["GEBYR OVERFOERSEL", "BANKGEBYR KVARTAL", "TRYG FORSIKRING"], acc: "Other", bo: "Other", amt: [25, 2400] },
-  { texts: ["WOLT MADLEVERING MOEDE", "WOLT KUNDEMOEDE FROKOST"], acc: MEALS, bo: "Other", amt: [150, 1400], isNew: true },
-  { texts: ["ZOOM VIDEO ABONNEMENT", "ZOOM WEBINAR LICENS"], acc: "Software & IT", bo: "Phone & internet", amt: [120, 900], isNew: true },
-  { texts: ["Q-PARK PARKERING", "EASYPARK PARKERING"], acc: "Travel", bo: "Other", amt: [30, 250], isNew: true },
-  { texts: ["MAILCHIMP NYHEDSBREV", "MAILCHIMP KAMPAGNE"], acc: "Marketing", bo: "Software & IT", amt: [90, 900], isNew: true },
-];
 const NAMES = ["January", "February", "March", "April", "May", "June"];
-const SIZE = [12, 12, 14, 16, 16, 18];
+const STOP = new Set("couverts faktura fakturanr fakturadato forfaldsdato dato beløb betale betales moms subtotal total alt dkk kunde kr little lab aps kongensgade odense bank reg konto cvr invoice number date bill description amount due vat reverse charge the recipient accounted for by denmark tak besøget betalt med kort kvit heraf udgør antal faktureres til senest dage efter of to be no inkl ekskl januar februar marts april maj juni january february march may june".split(" "));
+const tokens = s => [...new Set(s.toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 3 && !STOP.has(w)))];
 
-let seed = 20261209;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function txn(mi, month, day) {
-  const m = MERCHANTS[mi], text = m.texts[Math.floor(rnd() * m.texts.length)];
-  const amount = Math.round(m.amt[0] + rnd() * (m.amt[1] - m.amt[0]));
-  return { text, amount, acc: m.acc, bo: m.bo, isNew: !!m.isNew, date: `${String(Math.min(day, 28)).padStart(2, "0")}.${String(month + 1).padStart(2, "0")}.2026` };
-}
-// The same bank lines arrive in all three offices, so the only difference between them is who trains the AI.
-// Fixed seed: every player gets the same lines. January covers most regular merchants; new suppliers start in April.
-const LINES = SIZE.map((n, month) => {
-  const pool = month < 3 ? 18 : 22, out = [txn(0, month, 1)];
-  const order = month === 0 ? [1, 7, 9, 10, 13, 16, 11, 17, 5, 14, 3] : month === 3 ? [18, 19, 20, 21] : [];
-  order.forEach((mi, i) => out.push(txn(mi, month, 2 + i)));
-  while (out.length < n) { let mi = 1 + Math.floor(rnd() * (pool - 1)); if (month >= 3 && rnd() < .3) mi = 18 + Math.floor(rnd() * 4); out.push(txn(mi, month, 2 + out.length)); }
-  return out;
-});
-const monthOf = t => +t.date.slice(3, 5);
-const TEST = Array.from({ length: MERCHANTS.length * 2 }, (_, i) => txn(i % MERCHANTS.length, 6, 1 + (i % 28)));
+// The invoices: real files in invoices/, made by tools/make_invoices.py. manifest.json holds the right answers,
+// which are only used to score the game; the AIs only ever see what the reader gets out of the files.
+let LINES = [], TEST = [], TRUTH = {};
 
 // ---------------------------------------------------------------------------------------------
 // The model: a multinomial Naive Bayes classifier. It counts which words (and amount sizes) go with
 // which account in the examples it is given, and turns the counts into probabilities.
 // ---------------------------------------------------------------------------------------------
-// Smoothing: added to every count so that an unseen word does not give probability 0. Smaller = more confident.
-const ALPHA = +(new URLSearchParams(location.search).get("alpha") || 0.2);
+const ALPHA = +(new URLSearchParams(location.search).get("alpha") || 0.2);   // smoothing; smaller = more confident
 function features(t) {
-  const words = t.text.toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 3);
-  const a = t.amount, size = a < 500 ? "amount:under 500" : a < 2000 ? "amount:500-2,000" : a < 10000 ? "amount:2,000-10,000" : "amount:over 10,000";
+  const words = t.read ? t.read.words : t.words;
+  const a = (t.read && t.read.total !== null) ? t.read.total : t.total;
+  const size = a < 500 ? "amount:under 500" : a < 2000 ? "amount:500-2,000" : a < 10000 ? "amount:2,000-10,000" : "amount:over 10,000";
   return [...words, size];
 }
 class Model {
@@ -216,38 +192,61 @@ class Model {
     return { acc, p: p[i], why };
   }
   accuracy(set) { return set.filter(t => this.predict(t).acc === t.acc).length / set.length; }
-  static from(examples) { const m = new Model(); examples.forEach(e => { m.learn(e.t, e.acc, e.source); }); m.examples = examples; return m; }
+  static from(examples) { const m = new Model(); examples.forEach(e => m.learn(e.t, e.acc, e.source)); m.examples = examples; return m; }
 }
 
-// Each office: its AI, its ledger (what was actually booked) and how it works.
+// Each office: its AI, its ledger (what was actually booked, account and amount) and how it works.
 const WHO = [["ida", "Ida", "var(--ida)"], ["you", "You", "var(--you)"], ["bo", "Bo", "var(--bo)"]];
 const aiName = k => ({ ida: "Ida's AI", you: "Your AI", bo: "Bo's AI" })[k];
 const O = {};
 WHO.forEach(([k]) => O[k] = { ai: new Model(), ledger: [], hist: [0], threshold: { ida: .8, you: .7, bo: .5 }[k], reviewMin: 0 });
 const record = k => O[k].hist.push(Math.round(O[k].ai.accuracy(TEST) * 100));
 const lastLearnt = { ida: [], you: [], bo: [] };
-function teach(k, t, acc, source, { auto = false, delay = 0, quiet = false } = {}) {
+function teach(k, t, acc, amount, source, { auto = false, delay = 0, quiet = false } = {}) {
   const ex = O[k].ai.learn(t, acc, source);
-  const entry = { t, booked: acc, auto, ex }; O[k].ledger.push(entry); record(k);
+  const entry = { t, booked: acc, amount, auto, ex }; O[k].ledger.push(entry); record(k);
   lastLearnt[k] = features(t).map(f => [f, acc]);
-  if (!quiet) { flying.push({ who: k, right: acc === t.acc, t0: performance.now() + delay });
+  if (!quiet) { flying.push({ who: k, right: acc === t.acc && amountOk(entry), t0: performance.now() + delay });
     setTimeout(() => { mood[k] = acc === t.acc ? "right" : "wrong"; moodUntil[k] = performance.now() + 900; renderStats(); }, delay + 650); }
   return entry;
 }
+const amountOk = e => e.amount !== null && Math.abs(e.amount - e.t.total) < 0.5;
 function relabel(entry, acc) { entry.booked = acc; entry.ex.acc = acc; entry.ex.source = "checked"; }
 const rebuild = k => { O[k].ai = Model.from(O[k].ai.examples); record(k); };
+const readAmount = t => t.read.total;
 
-// The consequences in the books. Restaurant bills include 25% VAT (20% of the amount), and only a quarter of that
-// VAT may be deducted, so booking one on the wrong account (or something else as Meals) misstates VAT by 15% of the amount.
+// The consequences in the books. Restaurant bills include 25% VAT (20% of the amount), and only a quarter of that VAT may be
+// deducted, so booking one on the wrong account (or something else as Meals) misstates VAT by 15% of the amount.
 const VAT_SHARE = 0.15;
+const monthOf = t => +t.date.slice(5, 7);
 function kpis(k, months = 6) {
   const L = O[k].ledger.filter(e => monthOf(e.t) <= months);
-  const wrong = L.filter(e => e.booked !== e.t.acc);
-  const vat = L.reduce((a, e) => a + ((e.t.acc === MEALS) !== (e.booked === MEALS) ? e.t.amount * VAT_SHARE : 0), 0);
+  const wrong = L.filter(e => e.booked !== e.t.acc), amt = L.filter(e => !amountOk(e));
+  const vat = L.reduce((a, e) => a + ((e.t.acc === MEALS) !== (e.booked === MEALS) ? e.t.total * VAT_SHARE : 0), 0);
   const auto = L.filter(e => e.auto).length;
-  return { lines: L.length, auto, autoShare: L.length ? auto / L.length : 0, wrong: wrong.length, wrongDKK: wrong.reduce((a, e) => a + e.t.amount, 0),
-           vat, hours: (auto * 4 - O[k].reviewMin - wrong.length * 15) / 60, acc: O[k].ai.n ? O[k].ai.accuracy(TEST) : 0 };
+  return { lines: L.length, auto, autoShare: L.length ? auto / L.length : 0, wrong: wrong.length, wrongDKK: wrong.reduce((a, e) => a + e.t.total, 0),
+           amt: amt.length, amtDKK: amt.reduce((a, e) => a + Math.abs((e.amount || 0) - e.t.total), 0), vat,
+           hours: (auto * 4 - O[k].reviewMin - (wrong.length + amt.length) * 15) / 60, acc: O[k].ai.n ? O[k].ai.accuracy(TEST) : 0 };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Reading the mail: every invoice file is opened and read once, in order, in the background.
+// ---------------------------------------------------------------------------------------------
+let readCount = 0;
+const monthReady = [];
+async function readAll() {
+  for (let m = 0; m < LINES.length; m++) {
+    for (const t of LINES[m]) {
+      try { t.read = await READER.read("invoices/" + t.file); }
+      catch (e) { t.read = { supplier: "", total: null, date: null, words: tokens(t.file), sure: false, method: "could not be read", ms: 0, text: String(e) }; }
+      if (t.read.canvas) { const c = t.read.canvas, s = document.createElement("canvas"), k = Math.min(1, 700 / c.width);
+        s.width = c.width * k; s.height = c.height * k; s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); t.img = s.toDataURL("image/jpeg", .8); delete t.read.canvas; }
+      readCount++; $("mail").textContent = readCount < 88 ? `Reading the mail: ${readCount}/${LINES.flat().length} invoices` : "";
+    }
+    monthReady[m] = true;
+  }
+}
+async function untilRead(m) { while (!monthReady[m]) await wait(200); }
 
 // ---------------------------------------------------------------------------------------------
 // Pixel art: the greenhouse lab with three glass domes.
@@ -284,7 +283,7 @@ function drawScene(t) {
     if (k >= 1) { flying.splice(i, 1); continue; }
     if (k < 0) continue;
     const x = 200 + (DOMES[f.who] - 200) * k, y = 60 + (118 - 60) * k - Math.sin(k * Math.PI) * 26;
-    R(x - 3, y - 2, 6, 5, f.right ? "#f3ecd2" : "#ff7a6b"); R(x - 3, y - 2, 6, 1, "rgba(0,0,0,.3)");
+    R(x - 3, y - 3, 6, 7, f.right ? "#f3ecd2" : "#ff7a6b"); R(x - 2, y - 1, 4, 1, "rgba(0,0,0,.3)"); R(x - 2, y + 1, 3, 1, "rgba(0,0,0,.3)");
   }
   R(200, 0, 120, 180, "#0e2429");
 }
@@ -325,27 +324,43 @@ function setPhase(i) { $("track").innerHTML = NAMES.map((p, k) => `<span class="
 function renderStats() {
   WHO.forEach(([k]) => accNow[k] = O[k].ai.n ? O[k].ai.accuracy(TEST) : 0);
   $("stats").innerHTML = WHO.map(([k, , col]) => {
-    const s = kpis(k), a = Math.round(s.acc * 100), w = Math.round(s.autoShare * 100);
+    const s = kpis(k), a = Math.round(s.acc * 100), w = Math.round(s.autoShare * 100), bad = s.wrong + s.amt;
     return `<div class="stat"><label><span style="color:${col}">${aiName(k)}</span><b>${a}% right</b></label><div class="meter"><i style="width:${a}%;background:${col}"></i></div>
       <label><span>AI does the work</span><b>${w}%</b></label><div class="meter"><i style="width:${w}%;background:#b49cff"></i></div>
-      <label style="font-size:15px"><span>Booked wrong</span><span class="${s.wrongDKK ? "bad" : ""}">DKK ${fmt(s.wrongDKK)}</span></label></div>`;
+      <label style="font-size:15px"><span>Errors in the books</span><span class="${bad ? "bad" : ""}">${bad}</span></label></div>`;
   }).join("");
   if ($("brain").style.display === "block") renderBrain();
 }
-const panel = html => { $("panel").innerHTML = html; $("panel").scrollTop = 0; drawCurves(); };
-const txnCard = (t, n, total) => `<div class="txn"><div class="top"><span>Bank line ${n}/${total}</span><span>${t.date}</span></div>
-  <div class="text">${esc(t.text)}</div>${t.isNew ? `<div class="new">New supplier</div>` : ""}<div class="amt">DKK ${fmt(t.amount)}</div></div>`;
+const panel = html => { $("panel").innerHTML = html; $("panel").scrollTop = 0; drawCurves(); bindZoom(); };
+function bindZoom() { $("panel").querySelectorAll(".doc img").forEach(im => im.onclick = () => { $("viewer").querySelector("img").src = im.src; $("viewer").style.display = "flex"; }); }
+$("viewer").onclick = () => $("viewer").style.display = "none";
+
+function readBox(r) {
+  const problems = [];
+  if (r.total === null) problems.push("no total found");
+  if (r.date === null) problems.push("no date found");
+  if (r.vatOk === false) problems.push("VAT does not match the total");
+  if (r.vatOk === null && r.total !== null) problems.push("VAT could not be checked");
+  return `<div class="read">
+    <div class="how"><span>Read with ${esc(r.method)} in ${(r.ms / 1000).toFixed(1)} s</span></div>
+    <div><span>Supplier</span><span>${esc(r.supplier || "?")}</span></div>
+    <div><span>Date</span><span>${esc(r.date || "?")}</span></div>
+    <div><span>Total</span><span>DKK ${fmt(r.total)}</span></div>
+    <div><span>Reading</span><span class="${r.sure ? "ok" : "warn"}">${r.sure ? "checks out" : "unsure: " + problems.join(", ")}</span></div></div>`;
+}
+const docCard = (t, n, total) => `<div class="muted">Invoice ${n}/${total}${t.isNew ? ` · <span class="warn">new supplier</span>` : ""}</div>
+  <div class="doc"><img src="${t.img || ""}" alt="Invoice from ${esc(t.supplier)}" title="Click to enlarge">${readBox(t.read)}</div>`;
 const accButtons = suggest => `<div class="accounts">${ACCOUNTS.map(a => `<button class="acc ${a === suggest ? "suggest" : ""}" data-a="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
 const mark = (acc, t) => acc === t.acc ? `<span class="ok">${esc(acc)} ✓</span>` : `<span class="bad">${esc(acc)} ✗</span>`;
 const guess = g => `${esc(g.acc)} (${Math.round(g.p * 100)}%)`;
 function learntLine() {
-  const acc = lastLearnt.you[0] && lastLearnt.you[0][1], ws = lastLearnt.you.map(([f]) => `"${esc(f.replace("amount:", "amount "))}"`);
-  return `<div class="learnt">Your AI just learnt: ${ws.join(", ")} <b>+1 on ${esc(acc)}</b></div>`;
+  const acc = lastLearnt.you[0] && lastLearnt.you[0][1], ws = lastLearnt.you.slice(0, 8).map(([f]) => `"${esc(f.replace("amount:", "amount "))}"`);
+  return `<div class="learnt">Your AI just learnt: ${ws.join(", ")}${lastLearnt.you.length > 8 ? " ..." : ""} <b>+1 on ${esc(acc)}</b></div>`;
 }
 
 const curveHTML = () => `<h3>Learning curve</h3><canvas class="curve" width="456" height="120"></canvas>
   <div class="legend">${WHO.map(([k, , c]) => `<span style="color:${c}">— ${aiName(k)}</span>`).join("")}</div>
-  <div class="muted">% right on ${TEST.length} test lines the AIs never train on, after each example.</div>`;
+  <div class="muted">% booked to the right account on ${TEST.length} test invoices the AIs never train on, after each example.</div>`;
 function drawCurves() {
   $("panel").querySelectorAll("canvas.curve").forEach(c => {
     const g = c.getContext("2d"), W = c.width, H = c.height, L = 30, B = 8;
@@ -360,14 +375,12 @@ function drawCurves() {
 
 // Inside the AIs: the learnt counts per account, which are the model's "weights".
 let brainTab = "you";
-const TRUTH = {};
-MERCHANTS.forEach(mm => mm.texts.forEach(tx => tx.toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 3).forEach(w => (TRUTH[w] = TRUTH[w] || new Set()).add(mm.acc))));
 function renderBrain() {
   const m = O[brainTab].ai, fresh = new Set(lastLearnt[brainTab].map(([f, a]) => a + "|" + f));
   $("brain").innerHTML = `<h2>Inside the AIs</h2>
     <div class="tabs">${WHO.map(([k]) => `<button data-k="${k}" class="${k === brainTab ? "on" : ""}">${aiName(k)}</button>`).join("")}<button id="closebrain" style="margin-left:auto">Close</button></div>
-    <p class="muted" style="color:#b9aee0">This is everything the model knows: for each account, how many times each word has been seen there. A bigger number is a stronger link.
-      Red: linked to an account it does not belong to. Yellow ring: what it learnt last.</p>
+    <p class="muted" style="color:#b9aee0">Everything the model knows: for each account, how many times each word from the invoices has been seen there. A bigger number is a stronger link.
+      Red: linked to an account it does not belong to. Yellow ring: what it learnt last. OCR mistakes such as "molt" for "wolt" show up here too.</p>
     ${m.n ? ACCOUNTS.map(acc => { const w = m.words[acc] || {}; const top = Object.entries(w).filter(([f]) => !f.startsWith("amount:")).sort((a, b) => b[1] - a[1]).slice(0, 10);
       return `<div class="acct"><div class="name"><span>${esc(acc)}</span><span>${m.docs[acc] || 0} examples</span></div>
         <div class="chips">${top.length ? top.map(([f, c]) => `<span class="chip ${TRUTH[f] && !TRUTH[f].has(acc) ? "bad" : ""} ${fresh.has(acc + "|" + f) ? "fresh" : ""}">${esc(f)} ${c}</span>`).join("") : `<span class="muted">nothing yet</span>`}</div></div>`; }).join("")
@@ -377,21 +390,45 @@ function renderBrain() {
 }
 $("brainbtn").onclick = () => { const open = $("brain").style.display === "block"; $("brain").style.display = open ? "none" : "block"; if (!open) renderBrain(); };
 
+// Try your own invoice: the same reader and the player's AI, on a file from the player's computer.
+let backTo = null;
+$("ownbtn").onclick = () => $("ownfile").click();
+$("ownfile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const saved = $("panel").innerHTML;
+  $("panel").innerHTML = `<h2>Your own invoice</h2><p>Reading <b>${esc(f.name)}</b> ... (photos and scans take a few seconds)</p>`;
+  try {
+    const r = await READER.read(f, f.name), c = r.canvas, s = document.createElement("canvas"), k = Math.min(1, 700 / c.width);
+    s.width = c.width * k; s.height = c.height * k; s.getContext("2d").drawImage(c, 0, 0, s.width, s.height);
+    const t = { read: r, words: r.words, total: r.total || 0 }, g = O.you.ai.predict(t);
+    $("panel").innerHTML = `<h2>Your own invoice</h2><p class="muted">Nothing is uploaded: the file is read in your browser.</p>
+      <div class="doc"><img src="${s.toDataURL("image/jpeg", .8)}" alt="Your invoice">${readBox(r)}</div>
+      <div class="suggestion">${O.you.ai.n ? `Your AI would book it as <b>${esc(g.acc)}</b> (${Math.round(g.p * 100)}% sure)<div class="why">${g.why.length ? "Because: " + esc(g.why.slice(0, 4).join(", ")) : "It has never seen these words, so it is guessing."}</div>`
+        : "Your AI has not learnt anything yet. Play a month first."}</div>
+      <details><summary class="muted">The text the reader found</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(r.text)}</pre></details>
+      <button class="btn" id="back">Back to the game</button>`;
+    bindZoom();
+  } catch (err) { $("panel").innerHTML = `<h2>Your own invoice</h2><p class="bad">Could not read the file: ${esc(err.message || err)}</p><button class="btn" id="back">Back to the game</button>`; }
+  $("back").onclick = () => { $("panel").innerHTML = saved; rebindCurrent(); };
+  $("ownfile").value = "";
+};
+let rebindCurrent = () => {};
+
 // ---------------------------------------------------------------------------------------------
 // The colleagues work through their month in the background
 // ---------------------------------------------------------------------------------------------
 function colleague(k, month, quiet = false) {
   const careful = k === "ida";
   LINES[month].forEach((t, i) => {
-    const d = i * 90;
-    if (month === 0) return teach(k, t, careful ? t.acc : t.bo, "own", { delay: d, quiet });
+    const d = i * 90, amount = careful || t.read.total === null ? t.total : t.read.total;   // Ida checks the amount; Bo trusts the reader
+    if (month === 0) return teach(k, t, careful ? t.acc : t.bo, amount, "own", { delay: d, quiet });
     const g = O[k].ai.predict(t);
-    if (month >= 2 && g.p >= O[k].threshold) {
-      const e = teach(k, t, g.acc, "AI booked", { auto: true, delay: d, quiet });
-      if (careful && g.acc !== t.acc) relabel(e, t.acc);                                  // Ida checks and corrects
+    if (month >= 2 && g.p >= O[k].threshold && (t.read.sure || !careful)) {
+      const e = teach(k, t, g.acc, t.read.total, "AI booked", { auto: true, delay: d, quiet });
+      if (careful) { if (g.acc !== t.acc) relabel(e, t.acc); e.amount = t.total; }        // Ida checks what her AI booked
       return;
     }
-    teach(k, t, careful ? t.acc : g.acc, careful ? "own" : "accepted AI", { delay: d, quiet }); // Bo accepts the suggestion
+    teach(k, t, careful ? t.acc : g.acc, amount, careful ? "own" : "accepted AI", { delay: d, quiet });
   });
   if (careful && month >= 2) { O.ida.reviewMin += O.ida.ledger.filter(e => e.auto && monthOf(e.t) === month + 1).length; rebuild("ida"); }
 }
@@ -402,89 +439,110 @@ function colleague(k, month, quiet = false) {
 function intro() {
   setPhase(-1);
   panel(`<h2>Welcome to the finance team</h2>
-    <p>It's January. Three colleagues each book the bank lines for their own office, and each office has a new AI assistant that learns from the person using it:
-      <b style="color:var(--ida)">Ida</b> in Aarhus is careful, <b style="color:var(--bo)">Bo</b> in Copenhagen is always busy, and you run Odense. The same kinds of bills arrive in all three offices.</p>
-    <p><b>January:</b> you book everything yourself while the AI watches. <b>February:</b> it starts suggesting. <b>From March:</b> it books the lines it is sure about on its own,
-      and you only get the rest, so your inbox should shrink as it learns. In <b>June</b> the auditor checks the books.</p>
-    <div class="lesson">This is real machine learning: each AI is a small Naive Bayes classifier that counts which words and amounts go with which account, and it is retrained after every line.
-      Open <b>Inside the AIs</b> at any time to see exactly what each one has learnt.</div>
-    <button class="btn" id="go">Start January</button>`);
+    <p>It's January. Three colleagues each book the invoices for their own office, and each office has a new AI assistant:
+      <b style="color:var(--ida)">Ida</b> in Aarhus is careful, <b style="color:var(--bo)">Bo</b> in Copenhagen is always busy, and you run Odense. The same kinds of invoices arrive in all three offices.</p>
+    <p>The invoices are real files: PDFs from accounting systems, scanned PDFs and phone photos of receipts. The AI first <b>reads</b> each one
+      (PDF text, or OCR for scans and photos), then <b>books</b> it to an account.</p>
+    <p><b>January:</b> you book everything yourself while the AI watches. <b>February:</b> it suggests. <b>From March:</b> it books what it is sure about on its own, and you only get the rest.
+      In <b>June</b> the auditor checks the books.</p>
+    <div class="lesson">This is real machine learning: each AI is a small Naive Bayes classifier that counts which words and amounts go with which account, retrained after every invoice.
+      Open <b>Inside the AIs</b> at any time to see what each one has learnt, or <b>Try your own invoice</b> to let the reader loose on a PDF or photo of your own.</div>
+    <div id="loading" class="muted"></div><div class="progress"><i id="bar"></i></div>
+    <button class="btn" id="go" disabled>Start January</button>`);
+  const tick = setInterval(() => {
+    const n = LINES.flat().length || 88;
+    if ($("bar")) $("bar").style.width = (100 * readCount / n) + "%";
+    if ($("loading")) $("loading").textContent = monthReady[0] ? `January's invoices are read (${readCount}/${n} so far). The rest are read in the background while you play.` : `Opening January's mail: ${readCount} invoices read. The OCR engine is loading (only the first time).`;
+    if (monthReady[0] && $("go")) $("go").disabled = false;
+    if (readCount >= n) clearInterval(tick);
+  }, 300);
   $("go").onclick = () => startMonth(0);
 }
 
-function startMonth(m) {
+async function startMonth(m) {
   setPhase(m);
+  if (!monthReady[m]) { panel(`<h2>${NAMES[m]}</h2><p>Still reading this month's mail (OCR of scans and photos takes a moment) ...</p><div class="progress"><i style="width:${100 * readCount / LINES.flat().length}%"></i></div>`); await untilRead(m); }
   colleague("ida", m); colleague("bo", m);
   const intros = [
-    `<p>Book each line to the right account. The AI only watches this month: every line you book is a training example.</p>`,
-    `<p>The AI now suggests an account for every line. Keep it if it's right, or correct it. Ida checks every suggestion; Bo accepts them all.</p>`,
-    `<p>From now on the AI books a line <b>on its own</b> when it is sure enough. You only get the lines it is unsure about. How sure must it be?</p>`,
-    `<div class="event"><b>New suppliers:</b> Wolt, Zoom, parking and Mailchimp start sending bills. None of the AIs has seen them before.</div>`,
-    `<p>Business is growing: more lines every month. The AI should be doing more and more of the work.</p>`,
+    `<p>Book each invoice to the right account. The AI only watches this month: every invoice you book is a training example. Check the amount the reader found, too.</p>`,
+    `<p>The AI now suggests an account for every invoice. Keep it if it's right, or correct it. Ida checks every suggestion; Bo accepts them all.</p>`,
+    `<p>From now on the AI books an invoice <b>on its own</b> when the reading checks out and it is sure enough about the account. You only get the rest. How sure must it be?</p>`,
+    `<div class="event"><b>New suppliers:</b> Wolt, Zoom, Q-Park and Mailchimp start sending invoices, several of them as phone photos. None of the AIs has seen them before.</div>`,
+    `<p>Business is growing: more invoices every month. The AI should be doing more and more of the work.</p>`,
     `<p>The last month before the half-year close. After this the auditor checks every office's books.</p>`,
   ][m];
+  const kinds = LINES[m].reduce((a, t) => (a[t.kind] = (a[t.kind] || 0) + 1, a), {});
   const thr = m >= 2 ? `<h3>Your AI books on its own when it is at least ...</h3>
     <div class="choice">${[[.5, "50%", "less work, more risk"], [.7, "70%", "balanced"], [.9, "90%", "more work, fewer mistakes"]].map(([v, l, d]) =>
       `<button data-v="${v}" class="${O.you.threshold === v ? "on" : ""}"><b>${l}</b>${d}</button>`).join("")}</div>
-    <p class="muted">Ida uses 80% and checks everything her AI books. Bo uses 50% and checks nothing.</p>` : "";
-  panel(`<h2>${NAMES[m]}</h2>${intros}<p class="muted">${LINES[m].length} bank lines this month.</p>${thr}<button class="btn" id="go">Open the inbox</button>`);
+    <p class="muted">Ida uses 80% and checks everything her AI books. Bo uses 50%, checks nothing and trusts every amount the reader finds.</p>` : "";
+  panel(`<h2>${NAMES[m]}</h2>${intros}<p class="muted">${LINES[m].length} invoices this month: ${kinds.text || 0} PDFs, ${kinds.scan || 0} scanned PDFs, ${kinds.photo || 0} photos.</p>${thr}<button class="btn" id="go">Open the inbox</button>`);
   $("panel").querySelectorAll(".choice button").forEach(b => b.onclick = () => { O.you.threshold = +b.dataset.v; $("panel").querySelectorAll(".choice button").forEach(x => x.classList.toggle("on", x === b)); });
   $("go").onclick = () => m < 2 ? manual(m, LINES[m].map((t, i) => i), 0) : autoBook(m);
+  rebindCurrent = () => { $("go").onclick = () => m < 2 ? manual(m, LINES[m].map((t, i) => i), 0) : autoBook(m); };
 }
 
 function autoBook(m) {
   const auto = [], manualIdx = [];
-  LINES[m].forEach((t, i) => { const g = O.you.ai.predict(t); g.p >= O.you.threshold ? auto.push([i, g]) : manualIdx.push(i); });
-  auto.forEach(([i, g], j) => teach("you", LINES[m][i], g.acc, "AI booked", { auto: true, delay: j * 120 }));
-  const share = Math.round(100 * auto.length / LINES[m].length);
+  LINES[m].forEach((t, i) => { const g = O.you.ai.predict(t); g.p >= O.you.threshold && t.read.sure ? auto.push([i, g]) : manualIdx.push(i); });
+  auto.forEach(([i, g], j) => teach("you", LINES[m][i], g.acc, readAmount(LINES[m][i]), "AI booked", { auto: true, delay: j * 120 }));
+  const unsureRead = manualIdx.filter(i => !LINES[m][i].read.sure).length, share = Math.round(100 * auto.length / LINES[m].length);
   panel(`<h2>${NAMES[m]}: the AI's turn</h2>
-    <p>Your AI was at least ${Math.round(O.you.threshold * 100)}% sure about <b>${auto.length} of ${LINES[m].length}</b> lines and booked them on its own.</p>
+    <p>Your AI read all ${LINES[m].length} invoices and booked <b>${auto.length}</b> on its own. ${manualIdx.length} go to you: ${unsureRead} because the reading did not check out, ${manualIdx.length - unsureRead} because it was not sure enough about the account.</p>
     <div class="inbox"><span>AI ${auto.length}</span><div class="bar"><i style="width:${share}%;background:#b49cff"></i><i style="width:${100 - share}%;background:#3d6e6c"></i></div><span>You ${manualIdx.length}</span></div>
-    <div class="list">${auto.map(([i, g]) => `<div><span>${esc(LINES[m][i].text)} <span class="muted">DKK ${fmt(LINES[m][i].amount)}</span></span><span class="warn">${esc(g.acc)} ${Math.round(g.p * 100)}%</span></div>`).join("") || `<div><span class="muted">Nothing: it is not sure enough about any line yet.</span></div>`}</div>
-    <p class="muted">Lines the AI books also become training examples. If one is wrong and nobody checks, the AI learns its own mistake.</p>
-    <button class="btn" id="go">${manualIdx.length ? `Book the ${manualIdx.length} unsure lines` : "Go to the month-end check"}</button>`);
+    <div class="list two">${auto.map(([i, g]) => `<div><span>${esc(LINES[m][i].read.supplier || LINES[m][i].file)} <span class="muted">DKK ${fmt(LINES[m][i].read.total)}</span></span><span class="warn">${esc(g.acc)} ${Math.round(g.p * 100)}%</span></div>`).join("") || `<div><span class="muted">Nothing: it is not sure enough about any invoice yet.</span></div>`}</div>
+    <p class="muted">Invoices the AI books also become training examples. If one is wrong and nobody checks, the AI learns its own mistake.</p>
+    <button class="btn" id="go">${manualIdx.length ? `Open the ${manualIdx.length} invoices in your inbox` : "Go to the month-end check"}</button>`);
   $("go").onclick = () => manualIdx.length ? manual(m, manualIdx, 0) : review(m);
 }
 
 function manual(m, idx, j) {
   if (j >= idx.length) return m < 2 ? monthEnd(m) : review(m);
   const t = LINES[m][idx[j]], g = O.you.ai.predict(t), suggest = m >= 1, seen = O.you.ai.n;
-  panel(`<h2>${NAMES[m]}: your inbox</h2><p class="muted">${suggest ? "Keep the AI's suggestion (marked AI) or correct it." : "Book the line. Your AI learns from your choice."}</p>
-    ${txnCard(t, j + 1, idx.length)}
+  panel(`<h2>${NAMES[m]}: your inbox</h2>
+    ${docCard(t, j + 1, idx.length)}
+    <div class="fix">Amount to book: DKK <input id="amt" value="${t.read.total === null ? "" : t.read.total.toFixed(2)}"> <span class="muted">correct it if the reader got it wrong (click the invoice to zoom)</span></div>
     ${suggest ? `<div class="suggestion">Your AI suggests <b>${esc(g.acc)}</b> (${Math.round(g.p * 100)}% sure)
-      <div class="why">${g.why.length ? "Because: " + esc(g.why.slice(0, 3).join(", ")) : "It has never seen these words, so it is guessing."}</div></div>` : ""}
+      <div class="why">${g.why.length ? "Because: " + esc(g.why.slice(0, 3).join(", ")) : "It has never seen these words, so it is guessing."}</div></div>` : `<p class="muted">Pick the account. Your AI learns from your choice.</p>`}
     ${accButtons(suggest ? g.acc : null)}<div id="after"></div>`);
-  $("panel").querySelectorAll(".acc").forEach(b => b.onclick = () => {
-    const pick = b.dataset.a;
-    $("panel").querySelectorAll(".acc").forEach(x => { x.disabled = true; if (x === b) x.classList.add("picked"); });
-    teach("you", t, pick, suggest ? (pick === g.acc ? "accepted AI" : "corrected AI") : "own");
+  const book = b => {
+    const pick = b.dataset.a, typed = READER.parseNumber($("amt").value, "auto");
+    $("panel").querySelectorAll(".acc").forEach(x => { x.disabled = true; if (x === b) x.classList.add("picked"); }); $("amt").disabled = true;
+    const e = teach("you", t, pick, typed, suggest ? (pick === g.acc ? "accepted AI" : "corrected AI") : "own");
     const after = O.you.ai.predict(t);
-    const idaE = O.ida.ledger.find(e => e.t === t), boE = O.bo.ledger.find(e => e.t === t);
+    const idaE = O.ida.ledger.find(x => x.t === t), boE = O.bo.ledger.find(x => x.t === t);
+    const amountNote = x => amountOk(x) ? "" : ` <span class="bad">amount DKK ${fmt(x.amount)} ✗</span>`;
     $("after").innerHTML = `<div class="reveal">
-      <div class="who"><b style="color:var(--you)">You</b><span>${mark(pick, t)}</span></div>
-      <div class="who"><b style="color:var(--ida)">Ida</b><span>${idaE ? mark(idaE.booked, t) : ""}${idaE && idaE.auto ? ` <span class="muted">(her AI, checked)</span>` : ""}</span></div>
-      <div class="who"><b style="color:var(--bo)">Bo</b><span>${boE ? mark(boE.booked, t) : ""}${boE && boE.auto ? ` <span class="muted">(his AI, unchecked)</span>` : boE && m >= 1 ? ` <span class="muted">(accepted his AI)</span>` : ""}</span></div></div>
+      <div class="who"><b style="color:var(--you)">You</b><span>${mark(pick, t)}${amountNote(e)}</span></div>
+      <div class="who"><b style="color:var(--ida)">Ida</b><span>${idaE ? mark(idaE.booked, t) + amountNote(idaE) : ""}${idaE && idaE.auto ? ` <span class="muted">(her AI, checked)</span>` : ""}</span></div>
+      <div class="who"><b style="color:var(--bo)">Bo</b><span>${boE ? mark(boE.booked, t) + amountNote(boE) : ""}${boE && boE.auto ? ` <span class="muted">(his AI, unchecked)</span>` : boE && m >= 1 ? ` <span class="muted">(accepted his AI)</span>` : ""}</span></div></div>
+      ${!amountOk(e) ? `<div class="event">The invoice says DKK ${fmt(t.total)}. ${t.read.total !== null && Math.abs(t.read.total - t.total) >= .5 ? "The reader got it wrong and the amount was not corrected." : ""}</div>` : ""}
       ${learntLine()}
-      <div class="muted" style="margin-top:4px">On this line your AI now says <b>${guess(after)}</b>${seen ? ` (before: ${guess(g)})` : ""}.</div>
-      <button class="btn" id="next">${j + 1 < idx.length ? "Next line" : m < 2 ? "Close the month" : "Month-end check"}</button>`;
+      <div class="muted" style="margin-top:4px">For this invoice your AI now says <b>${guess(after)}</b>${seen ? ` (before: ${guess(g)})` : ""}.</div>
+      <button class="btn" id="next">${j + 1 < idx.length ? "Next invoice" : m < 2 ? "Close the month" : "Month-end check"}</button>`;
     $("next").onclick = () => manual(m, idx, j + 1);
-  });
+  };
+  $("panel").querySelectorAll(".acc").forEach(b => b.onclick = () => book(b));
+  rebindCurrent = () => { $("panel").querySelectorAll(".acc").forEach(b => b.onclick = () => book(b)); bindZoom(); };
 }
 
 function review(m) {
   const autos = O.you.ledger.filter(e => e.auto && monthOf(e.t) === m + 1);
   if (!autos.length) return monthEnd(m);
   panel(`<h2>${NAMES[m]}: month-end check</h2>
-    <p>Your AI booked ${autos.length} lines on its own. Check them? Every line you check costs a minute, but each wrong booking you correct teaches the AI.
-      Lines you don't check stay as they are, also in its training data.</p>
-    <div class="list">${autos.map((e, i) => `<div><span>${esc(e.t.text)} <span class="muted">DKK ${fmt(e.t.amount)}</span></span>
+    <p>Your AI read and booked ${autos.length} invoices on its own. Check them? Every invoice you check costs a minute, but each mistake you correct teaches the AI.
+      What you don't check stays as it is, also in its training data.</p>
+    <div class="list">${autos.map((e, i) => `<div><span>${esc(e.t.read.supplier || e.t.file)}</span><input data-i="${i}" data-f="amt" value="${e.amount === null ? "" : e.amount.toFixed(2)}">
       <select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.booked ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
+    <p class="muted">Tip: open <b>Inside the AIs</b> to see where your AI's knowledge is weak.</p>
     <button class="btn" id="save">Save my check</button><button class="btn alt" id="skip">Skip the check</button>`);
   $("panel").querySelectorAll(".list select").forEach(s => s.onchange = () => s.classList.toggle("changed", s.value !== autos[+s.dataset.i].booked));
+  $("panel").querySelectorAll(".list input").forEach(s => s.oninput = () => s.classList.add("changed"));
   $("save").onclick = () => {
     let fixed = 0;
     $("panel").querySelectorAll(".list select").forEach(s => { const e = autos[+s.dataset.i]; if (s.value !== e.booked) { relabel(e, s.value); fixed++; } });
-    O.you.reviewMin += autos.length; if (fixed) rebuild("you"); renderStats(); monthEnd(m, { checked: true, fixed });
+    $("panel").querySelectorAll(".list input").forEach(s => { const e = autos[+s.dataset.i], v = READER.parseNumber(s.value, "auto"); if (v !== null && v !== e.amount) { e.amount = v; fixed++; } });
+    O.you.reviewMin += autos.length; rebuild("you"); renderStats(); monthEnd(m, { checked: true, fixed });
   };
   $("skip").onclick = () => monthEnd(m, { checked: false });
 }
@@ -492,34 +550,35 @@ function review(m) {
 function monthEnd(m, info = {}) {
   renderStats();
   const rows = WHO.map(([k, , c]) => { const all = kpis(k, m + 1), prev = kpis(k, m);
-    const mon = { lines: all.lines - prev.lines, auto: all.auto - prev.auto, wrong: all.wrong - prev.wrong, wrongDKK: all.wrongDKK - prev.wrongDKK };
-    return `<tr><td style="color:${c}">${aiName(k)}</td><td>${mon.auto}/${mon.lines}</td><td class="${mon.wrong ? "bad" : "ok"}">${mon.wrong}</td><td>DKK ${fmt(mon.wrongDKK)}</td><td>${Math.round(all.acc * 100)}%</td></tr>`; }).join("");
+    const mon = { lines: all.lines - prev.lines, auto: all.auto - prev.auto, wrong: all.wrong - prev.wrong, amt: all.amt - prev.amt };
+    return `<tr><td style="color:${c}">${aiName(k)}</td><td>${mon.auto}/${mon.lines}</td><td class="${mon.wrong ? "bad" : "ok"}">${mon.wrong}</td><td class="${mon.amt ? "bad" : "ok"}">${mon.amt}</td><td>${Math.round(all.acc * 100)}%</td></tr>`; }).join("");
   const events = [];
-  if (info.checked !== undefined) events.push(info.checked ? `<div class="lesson">You checked the AI's bookings${info.fixed ? ` and corrected ${info.fixed}. It has relearnt those lines.` : " and found nothing to correct."}</div>`
+  if (info.checked !== undefined) events.push(info.checked ? `<div class="lesson">You checked the AI's bookings${info.fixed ? ` and corrected ${info.fixed} things. It has relearnt those invoices.` : " and found nothing to correct."}</div>`
     : `<div class="event">You skipped the check. Any mistakes the AI made this month are now part of its training data.</div>`);
   if (m === 2) {
-    const vat = WHO.map(([k, n, c]) => { const v = kpis(k, 3).vat; return `<div class="who"><b style="color:${c}">${n}</b><span class="${v ? "bad" : "ok"}">${v ? `VAT misstated by DKK ${fmt(v)}` : "No VAT error"}</span></div>`; }).join("");
+    const vat = WHO.map(([k, n, c]) => { const v = kpis(k, 3).vat; return `<div class="who"><b style="color:${c}">${n}</b><span class="${v ? "bad" : "ok"}">${v ? `VAT misstated by DKK ${fmt0(v)}` : "No VAT error"}</span></div>`; }).join("");
     events.push(`<h3>Quarterly VAT return</h3><p class="muted">Only a quarter of the VAT on restaurant bills may be deducted. A restaurant bill booked as Travel deducts too much VAT; a coffee run booked as Meals deducts too little.</p><div class="reveal">${vat}</div>`);
   }
   panel(`<h2>${NAMES[m]} closed</h2>
-    <table class="res"><tr><th></th><th>AI booked</th><th>Wrong</th><th>Wrong DKK</th><th>Test</th></tr>${rows}</table>
+    <table class="res"><tr><th></th><th>AI booked</th><th>Wrong account</th><th>Wrong amount</th><th>Test</th></tr>${rows}</table>
     ${events.join("")}${curveHTML()}
     <button class="btn" id="go">${m === 4 ? "Continue" : m < 5 ? `Start ${NAMES[m + 1]}` : "Call in the auditor"}</button>`);
   $("go").onclick = () => m === 4 ? helpBo() : m < 5 ? startMonth(m + 1) : audit();
+  rebindCurrent = () => { $("go").onclick = () => m === 4 ? helpBo() : m < 5 ? startMonth(m + 1) : audit(); };
 }
 
 function helpBo() {
   const before = Math.round(O.bo.ai.accuracy(TEST) * 100), wrong = O.bo.ai.examples.filter(e => e.acc !== e.t.acc).length;
   panel(`<h2>Bo asks for help</h2>
     <div class="event">"My AI keeps booking taxis as Other and restaurants as Travel. Could you look at what it learnt from? I don't have time."
-      Bo's AI is right ${before}% of the time, and ${wrong} of its ${O.bo.ai.n} training examples are wrong.</div>
+      Bo's AI is right ${before}% of the time, and ${wrong} of its ${O.bo.ai.n} training examples are booked to the wrong account.</div>
     <p>Correcting his examples takes you a while, but his AI will be retrained on clean data. Or you can leave it to Bo.</p>
     <button class="btn" id="yes">Clean Bo's data</button><button class="btn alt" id="no">Not my job</button>`);
   $("no").onclick = () => startMonth(5);
   $("yes").onclick = () => {
     const ex = O.bo.ai.examples;
-    panel(`<h2>Cleaning Bo's data</h2><p class="muted">Bo's ${ex.length} training examples. Find the wrong ones and pick the right account, then retrain his AI.</p>
-      <div class="list">${ex.map((e, i) => `<div><span>${esc(e.t.text)}</span><select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.acc ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
+    panel(`<h2>Cleaning Bo's data</h2><p class="muted">Bo's ${ex.length} training examples. Find the ones on the wrong account and pick the right one, then retrain his AI.</p>
+      <div class="list two">${ex.map((e, i) => `<div><span>${esc(e.t.read.supplier || e.t.supplier)}</span><select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.acc ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
       <button class="btn" id="retrain">Retrain Bo's AI</button><div id="after"></div>`);
     $("panel").querySelectorAll(".list select").forEach(s => s.onchange = () => s.classList.toggle("changed", s.value !== ex[+s.dataset.i].acc));
     $("retrain").onclick = () => {
@@ -538,41 +597,57 @@ function audit() {
   setPhase(6);
   const R6 = WHO.map(([k, n, c]) => ({ k, n, c, ...kpis(k), own: O[k].ai.examples.filter(e => e.source === "AI booked" && e.acc !== e.t.acc).length,
     june: kpis(k, 6).auto - kpis(k, 5).auto }));
-  const findings = r => (r.wrong >= 10 ? 2 : r.wrong >= 4 ? 1 : 0) + (r.vat >= 1000 ? 1 : 0);
-  panel(`<h2>The half-year audit</h2><p class="muted">The auditor goes through all ${R6[0].lines} bank lines in each office.</p>
-    <table class="res"><tr><th></th><th>AI did</th><th>Hours saved</th><th>Wrong</th><th>Wrong DKK</th><th>VAT error</th></tr>
-      ${R6.map(r => `<tr><td style="color:${r.c}">${aiName(r.k)}</td><td>${Math.round(r.autoShare * 100)}%</td><td>${r.hours.toFixed(1)}</td><td>${r.wrong}</td><td>DKK ${fmt(r.wrongDKK)}</td><td>DKK ${fmt(r.vat)}</td></tr>`).join("")}</table>
-    ${R6.map(r => `<div class="who"><b style="color:${r.c}">${r.n}</b><span>${findings(r) === 0 ? `<span class="ok">Clean report.</span>` : findings(r) === 1 ? `<span class="warn">One finding: some bookings must be corrected.</span>` : `<span class="bad">Serious findings: many wrong accounts and a wrong VAT return that must be corrected.</span>`}</span></div>`).join("")}
+  const findings = r => (r.wrong + r.amt >= 10 ? 2 : r.wrong + r.amt >= 4 ? 1 : 0) + (r.vat >= 1000 ? 1 : 0);
+  const reads = LINES.flat(), ocr = reads.filter(t => /OCR/.test(t.read.method)), ocrBad = ocr.filter(t => t.read.total === null || Math.abs(t.read.total - t.total) >= .5);
+  panel(`<h2>The half-year audit</h2><p class="muted">The auditor goes through all ${R6[0].lines} invoices in each office.</p>
+    <table class="res"><tr><th></th><th>AI did</th><th>Hours saved</th><th>Wrong acct.</th><th>Wrong amt.</th><th>VAT error</th></tr>
+      ${R6.map(r => `<tr><td style="color:${r.c}">${aiName(r.k)}</td><td>${Math.round(r.autoShare * 100)}%</td><td>${r.hours.toFixed(1)}</td><td>${r.wrong}</td><td>${r.amt}</td><td>DKK ${fmt0(r.vat)}</td></tr>`).join("")}</table>
+    ${R6.map(r => `<div class="who"><b style="color:${r.c}">${r.n}</b><span>${findings(r) === 0 ? `<span class="ok">Clean report.</span>` : findings(r) === 1 ? `<span class="warn">One finding: some bookings must be corrected.</span>` : `<span class="bad">Serious findings: wrong accounts, wrong amounts and a VAT return that must be corrected.</span>`}</span></div>`).join("")}
     ${curveHTML()}
     <h3>What happened</h3>
-    <div class="lesson"><b>The AI took over the work.</b> In June your AI booked ${R6[1].june} of ${LINES[5].length} lines on its own; in January it booked none. That is the learning you could feel in your inbox.</div>
-    <div class="lesson"><b>Garbage in, garbage out.</b> All three AIs run the same code. Bo's AI learnt his habits and then its own unchecked bookings: ${R6[2].own} of its training examples are its own wrong bookings.</div>
-    <div class="lesson"><b>Checking costs time, but pays.</b> Ida spent time checking every month, and every correction gave her AI a good example exactly where it was weak.</div>
-    <div class="lesson"><b>Mistakes have consequences.</b> A wrong account is not just a label: restaurant bills on the wrong account make the VAT return wrong, and the auditor finds it.</div>
+    <div class="lesson"><b>Reading is the first risk.</b> The ${reads.length - ocr.length} PDFs from accounting systems were read perfectly from their text. The ${ocr.length} scans and photos needed OCR,
+      and ${ocrBad.length} of them came out with a wrong or missing total. The VAT check caught most of them and sent them to a human.</div>
+    <div class="lesson"><b>The AI took over the work.</b> In June your AI booked ${R6[1].june} of ${LINES[5].length} invoices on its own; in January it booked none.</div>
+    <div class="lesson"><b>Garbage in, garbage out.</b> All three AIs run the same code. Bo's AI learnt his habits and its own unchecked bookings: ${R6[2].own} of its training examples are its own mistakes, and he booked whatever amount the reader found.</div>
+    <div class="lesson"><b>Checking costs time, but pays.</b> Ida checked every month: her office has the fewest errors, and every correction taught her AI something.</div>
     <button class="btn" id="again">Play again</button>`);
   $("again").onclick = () => location.reload();
 }
 
 function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720); $("stage").style.transform = `scale(${k})`; }
 addEventListener("resize", fit);
-renderStats(); fit(); requestAnimationFrame(loop);
 
-// index.html?auto=careful|lazy plays the player's part automatically and jumps to the audit (used for testing)
-const q = new URLSearchParams(location.search);
-if (q.has("auto")) {
+// ---------------------------------------------------------------------------------------------
+// Start: load the manifest, start reading the mail, show the intro.
+// index.html?auto=careful|lazy plays the half year automatically after reading everything (used for testing).
+// ---------------------------------------------------------------------------------------------
+(async () => {
+  fit(); requestAnimationFrame(loop);
+  const man = await (await fetch("invoices/manifest.json")).json();
+  LINES = man.months.map(ms => ms.map(x => ({ ...x, words: tokens(x.text), read: null })));
+  TEST = man.test.map(x => ({ acc: x.acc, total: x.total, words: tokens(x.text) }));
+  [...man.test, ...man.months.flat()].forEach(x => tokens(x.text).forEach(w => (TRUTH[w] = TRUTH[w] || new Set()).add(x.acc)));
+  renderStats();
+  const reading = readAll();
+  const q = new URLSearchParams(location.search);
+  if (!q.has("auto")) return intro();
+  await reading;
   const careful = q.get("auto") === "careful";
   O.you.threshold = careful ? .7 : .5;
   for (let m = 0; m < 6; m++) {
     colleague("ida", m, true); colleague("bo", m, true);
     LINES[m].forEach(t => {
-      const g = O.you.ai.predict(t);
-      if (m >= 2 && g.p >= O.you.threshold) { const e = teach("you", t, g.acc, "AI booked", { auto: true, quiet: true }); if (careful && g.acc !== t.acc) relabel(e, t.acc); return; }
-      teach("you", t, careful ? t.acc : (m === 0 ? t.bo : g.acc), careful ? "own" : "accepted AI", { quiet: true });
+      const g = O.you.ai.predict(t), amount = careful ? t.total : (t.read.total === null ? t.total : t.read.total);
+      if (m >= 2 && g.p >= O.you.threshold && (t.read.sure || !careful)) {
+        const e = teach("you", t, g.acc, t.read.total, "AI booked", { auto: true, quiet: true });
+        if (careful) { if (g.acc !== t.acc) relabel(e, t.acc); e.amount = t.total; } return; }
+      teach("you", t, careful ? t.acc : (m === 0 ? t.bo : g.acc), amount, careful ? "own" : "accepted AI", { quiet: true });
     });
     if (careful && m >= 2) { O.you.reviewMin += O.you.ledger.filter(e => e.auto && monthOf(e.t) === m + 1).length; rebuild("you"); }
   }
   renderStats(); audit();
-} else intro();
+  if (q.has("report")) fetch("/results", { method: "POST", body: JSON.stringify({ mode: q.get("auto"), audit: WHO.map(([k]) => ({ k, ...kpis(k) })), june: WHO.map(([k]) => kpis(k, 6).auto - kpis(k, 5).auto) }) });
+})();
 </script>
 </body>
 </html>
