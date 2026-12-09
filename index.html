@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Model</title>
-<meta name="description" content="Train a real machine-learning model to book bank transactions, side by side with a careful and a careless colleague, and watch what their training data does to it.">
+<meta name="description" content="Half a year in a finance team: train a real machine-learning model to book bank transactions, watch it take over the work, and live with the consequences of good and bad training data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --night: #0b1d22; --panel: rgba(12, 30, 36, .93); --panel-line: #2f6a66; --ink: #eaf7f2; --muted: #9cc3ba;
-  --mint: #7fe0c2; --amber: #ffcf6b; --pink: #ff8fb8; --blue: #7cc4ff; --violet: #b49cff; --red: #ff7a6b;
-  --ida: #7cc4ff; --you: #7fe0c2; --bo: #ffb072;
+  --night: #0b1d22; --panel: rgba(12, 30, 36, .94); --panel-line: #2f6a66; --ink: #eaf7f2; --muted: #9cc3ba;
+  --mint: #7fe0c2; --amber: #ffcf6b; --red: #ff7a6b; --ida: #7cc4ff; --you: #7fe0c2; --bo: #ffb072;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
@@ -21,37 +20,43 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 #stage { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center; }
 #scene { position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated; }
 
-#track { position: absolute; left: 24px; top: 18px; display: flex; gap: 5px; }
-#track span { font: 400 19px "VT323", monospace; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.35); color: #6f958d; border: 2px solid transparent; }
+#track { position: absolute; left: 24px; top: 16px; display: flex; gap: 5px; }
+#track span { font: 400 20px "VT323", monospace; padding: 2px 9px; border-radius: 8px; background: rgba(0,0,0,.35); color: #6f958d; border: 2px solid transparent; }
 #track span.on { color: var(--night); background: var(--mint); }
 #track span.done { color: var(--mint); border-color: rgba(127,224,194,.4); }
-#title { position: absolute; left: 24px; top: 54px; font: 400 54px "VT323", monospace; color: var(--amber); text-shadow: 3px 3px 0 #3b2a0b; line-height: 1; }
-#title small { display: block; font: 600 16px "Nunito", sans-serif; color: var(--muted); text-shadow: none; margin-top: 4px; }
+#title { position: absolute; left: 24px; top: 52px; font: 400 52px "VT323", monospace; color: var(--amber); text-shadow: 3px 3px 0 #3b2a0b; line-height: 1; }
+#title small { display: block; font: 600 15px "Nunito", sans-serif; color: var(--muted); text-shadow: none; margin-top: 4px; }
+#brainbtn { position: absolute; left: 560px; top: 60px; font: 400 22px "VT323"; background: #2a2140; color: #e7dcff; border: 2px solid #6c5aa8; border-radius: 10px; padding: 4px 12px; cursor: pointer; }
+#brainbtn:hover { background: #3a2d5c; }
 
-.dome-label { position: absolute; top: 600px; width: 200px; text-align: center; font: 400 22px "VT323", monospace; }
+.dome-label { position: absolute; top: 570px; width: 200px; text-align: center; font: 400 19px "VT323", monospace; line-height: 1; text-shadow: 1px 1px 0 #000; }
 
-#stats { position: absolute; left: 24px; bottom: 16px; width: 730px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-         background: rgba(5,15,18,.8); border: 2px solid var(--panel-line); border-radius: 14px; padding: 8px 12px; }
-.stat label { display: flex; justify-content: space-between; font: 400 19px "VT323", monospace; color: var(--muted); }
+#stats { position: absolute; left: 24px; bottom: 12px; width: 730px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+         background: rgba(5,15,18,.82); border: 2px solid var(--panel-line); border-radius: 14px; padding: 6px 12px; }
+.stat label { display: flex; justify-content: space-between; font: 400 18px "VT323", monospace; color: var(--muted); line-height: 1.1; }
 .stat label b { font-weight: 400; color: var(--ink); }
-.meter { height: 12px; background: #0e2a2f; border-radius: 6px; overflow: hidden; margin-top: 3px; border: 1px solid #24504c; }
+.meter { height: 9px; background: #0e2a2f; border-radius: 5px; overflow: hidden; margin: 2px 0 3px; border: 1px solid #24504c; }
 .meter i { display: block; height: 100%; width: 0; transition: width .6s; }
 
-#panel { position: absolute; right: 20px; top: 18px; bottom: 18px; width: 500px; background: var(--panel); border: 2px solid var(--panel-line);
-         border-radius: 18px; padding: 18px 22px; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+#panel { position: absolute; right: 20px; top: 16px; bottom: 16px; width: 500px; background: var(--panel); border: 2px solid var(--panel-line);
+         border-radius: 18px; padding: 16px 20px; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 #panel h2 { font: 400 34px "VT323", monospace; margin: 0 0 4px; color: var(--mint); line-height: 1.05; }
-#panel h3 { font: 400 26px "VT323", monospace; margin: 14px 0 4px; color: var(--amber); }
-#panel p { margin: 8px 0; line-height: 1.5; }
+#panel h3 { font: 400 25px "VT323", monospace; margin: 12px 0 4px; color: var(--amber); }
+#panel p { margin: 7px 0; line-height: 1.45; }
 .muted { color: var(--muted); font-size: 14px; }
-.btn { font: 400 24px "VT323", monospace; border: 0; border-radius: 12px; padding: 8px 18px; cursor: pointer; background: var(--mint); color: var(--night);
-       box-shadow: 0 4px 0 #2f8c74; margin-top: 10px; }
-.btn:hover { filter: brightness(1.08); }
-.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2f8c74; }
+.btn { font: 400 23px "VT323", monospace; border: 0; border-radius: 12px; padding: 7px 16px; cursor: pointer; background: var(--mint); color: var(--night); box-shadow: 0 4px 0 #2f8c74; margin: 10px 8px 0 0; }
+.btn.alt { background: transparent; color: var(--mint); box-shadow: inset 0 0 0 2px var(--mint); }
+.btn:active { transform: translateY(2px); }
+.btn:disabled { opacity: .45; cursor: default; }
+.choice { display: flex; gap: 8px; margin: 8px 0; }
+.choice button { flex: 1; font: 600 14px "Nunito"; padding: 10px 6px; border-radius: 10px; border: 2px solid #24504c; background: #10303a; color: var(--ink); cursor: pointer; }
+.choice button b { display: block; font: 400 24px "VT323"; color: var(--amber); }
+.choice button.on { border-color: var(--mint); background: #164a46; }
 
-.txn { background: #f3ecd2; color: #1c2a2a; border-radius: 10px; padding: 10px 14px; margin: 10px 0; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.txn { background: #f3ecd2; color: #1c2a2a; border-radius: 10px; padding: 9px 14px; margin: 8px 0; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 .txn .top { display: flex; justify-content: space-between; font: 400 18px "VT323", monospace; color: #6b6a55; }
-.txn .text { font: 700 18px "Nunito"; margin: 2px 0; letter-spacing: .3px; }
-.txn .amt { font: 400 26px "VT323", monospace; text-align: right; line-height: 1; }
+.txn .text { font: 700 17px "Nunito"; margin: 2px 0; letter-spacing: .3px; }
+.txn .amt { font: 400 25px "VT323", monospace; text-align: right; line-height: 1; }
 .txn .new { font: 400 17px "VT323"; color: #a0522d; }
 .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .acc { font: 600 14px "Nunito"; text-align: left; padding: 7px 10px; border-radius: 10px; border: 2px solid #24504c; background: #10303a; color: var(--ink); cursor: pointer; position: relative; }
@@ -60,34 +65,44 @@ body { font-family: "Nunito", system-ui, sans-serif; color: var(--ink); }
 .acc.suggest::after { content: "AI"; position: absolute; right: 8px; top: 6px; font: 400 16px "VT323"; color: var(--amber); }
 .acc:disabled { cursor: default; opacity: .55; }
 .acc.picked { opacity: 1; border-color: var(--mint); background: #164a46; }
-.suggestion { background: #2a2a14; border: 1px solid #6b5a1e; border-radius: 10px; padding: 8px 10px; font-size: 14px; margin: 8px 0; }
+.suggestion { background: #2a2a14; border: 1px solid #6b5a1e; border-radius: 10px; padding: 7px 10px; font-size: 14px; margin: 6px 0; }
 .suggestion b { color: var(--amber); }
 .why { color: var(--muted); font-size: 13px; }
-.reveal { display: grid; gap: 6px; margin-top: 10px; }
-.who { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: baseline; font-size: 14px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 6px 8px; }
+.reveal { display: grid; gap: 5px; margin-top: 8px; }
+.who { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; font-size: 14px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 5px 8px; }
 .who b { font: 400 19px "VT323"; }
-.learnt { font-size: 14px; background: rgba(127,224,194,.08); border-radius: 8px; padding: 6px 8px; }
-.learnt b { color: var(--mint); }
-.ok { color: var(--mint); } .bad { color: var(--red); }
+.learnt { font-size: 14px; background: rgba(180,156,255,.12); border-left: 3px solid #b49cff; border-radius: 6px; padding: 6px 9px; margin-top: 8px; }
+.learnt b { color: #d9ccff; }
+.ok { color: var(--mint); } .bad { color: var(--red); } .warn { color: var(--amber); }
+.inbox { display: flex; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+.inbox .bar { flex: 1; height: 16px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid #24504c; }
+.inbox .bar i { display: block; height: 100%; }
 
-canvas.curve { width: 100%; height: 130px; background: #08181c; border-radius: 10px; border: 1px solid #24504c; display: block; margin-top: 6px; }
-.legend { display: flex; gap: 14px; font: 400 17px "VT323"; margin-top: 4px; }
-
-table.res { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+table.res { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
 table.res th, table.res td { padding: 5px 5px; border-bottom: 1px solid #24504c; text-align: right; }
 table.res th:first-child, table.res td:first-child { text-align: left; }
-table.res th { font: 400 18px "VT323"; color: var(--muted); font-weight: 400; }
-table.brain td span { display: block; font-size: 11px; color: var(--muted); }
+table.res th { font: 400 17px "VT323"; color: var(--muted); font-weight: 400; }
+.list { max-height: 300px; overflow: auto; border: 1px solid #24504c; border-radius: 10px; }
+.list div { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px dashed #1d3f3c; font-size: 13px; }
+.list select { font: 13px "Nunito"; background: #10303a; color: var(--ink); border: 1px solid #24504c; border-radius: 6px; padding: 3px; }
+.list select.changed { border-color: var(--amber); }
+.lesson { background: rgba(127,224,194,.08); border-left: 3px solid var(--mint); padding: 7px 10px; border-radius: 6px; margin: 7px 0; font-size: 14px; }
+.event { background: rgba(255,207,107,.1); border-left: 3px solid var(--amber); padding: 7px 10px; border-radius: 6px; margin: 7px 0; font-size: 14px; }
+canvas.curve { width: 100%; height: 120px; background: #08181c; border-radius: 10px; border: 1px solid #24504c; display: block; margin-top: 6px; }
+.legend { display: flex; gap: 14px; font: 400 17px "VT323"; margin-top: 3px; }
 
-.clean { max-height: 330px; overflow: auto; border: 1px solid #24504c; border-radius: 10px; }
-.clean div { display: grid; grid-template-columns: 1fr 160px; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px dashed #1d3f3c; font-size: 13px; }
-.clean select { font: 13px "Nunito"; background: #10303a; color: var(--ink); border: 1px solid #24504c; border-radius: 6px; padding: 3px; }
-.clean select.changed { border-color: var(--amber); }
-
-.ticker { font-size: 13px; max-height: 280px; overflow: auto; background: rgba(0,0,0,.2); border-radius: 10px; padding: 6px 8px; }
-.ticker div { display: grid; grid-template-columns: 1fr 26px 26px 26px 26px; gap: 4px; padding: 2px 0; border-bottom: 1px dashed #1d3f3c; animation: in .25s; }
-@keyframes in { from { opacity: 0; transform: translateY(-4px); } }
-.lesson { background: rgba(127,224,194,.08); border-left: 3px solid var(--mint); padding: 8px 10px; border-radius: 6px; margin: 8px 0; font-size: 14px; }
+#brain { display: none; position: absolute; right: 20px; top: 16px; bottom: 16px; width: 500px; background: #1a1430; border: 2px solid #6c5aa8; border-radius: 18px;
+         padding: 16px 20px; overflow: auto; z-index: 5; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+#brain h2 { font: 400 34px "VT323"; color: #d9ccff; margin: 0; }
+#brain .tabs { display: flex; gap: 6px; margin: 8px 0; }
+#brain .tabs button { font: 400 20px "VT323"; background: #2a2140; color: #b9aee0; border: 2px solid #4a3a72; border-radius: 8px; padding: 2px 10px; cursor: pointer; }
+#brain .tabs button.on { background: #6c5aa8; color: #fff; }
+.acct { margin: 7px 0; }
+.acct .name { font: 400 19px "VT323"; color: #e7dcff; display: flex; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.chip { font: 600 12px "Nunito"; padding: 2px 7px; border-radius: 999px; background: #2a2140; border: 1px solid #4a3a72; color: #e7dcff; }
+.chip.bad { border-color: #ff7a6b; color: #ffb3a8; }
+.chip.fresh { box-shadow: 0 0 0 2px #ffcf6b; }
 #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 0; text-align: center; color: var(--muted); font: 13px Nunito; padding: 6px; }
 @media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
 </style>
@@ -96,12 +111,14 @@ table.brain td span { display: block; font-size: 11px; color: var(--muted); }
 <div id="viewport"><div id="stage">
   <canvas id="scene" width="320" height="180"></canvas>
   <div id="track"></div>
-  <div id="title">Little Model<small>Three colleagues train three AIs to book the bank. Same job, different habits.</small></div>
-  <div class="dome-label" style="left:52px;color:var(--ida)">Ida's AI</div>
-  <div class="dome-label" style="left:300px;color:var(--you)">Your AI</div>
-  <div class="dome-label" style="left:548px;color:var(--bo)">Bo's AI</div>
+  <div id="title">Little Model<small>Half a year in the finance team. Your AI learns from you, and takes over.</small></div>
+  <button id="brainbtn">Inside the AIs</button>
+  <div class="dome-label" style="left:52px;color:var(--ida)">Ida · Aarhus</div>
+  <div class="dome-label" style="left:300px;color:var(--you)">You · Odense</div>
+  <div class="dome-label" style="left:548px;color:var(--bo)">Bo · Copenhagen</div>
   <div id="stats"></div>
   <section id="panel"></section>
+  <section id="brain"></section>
 </div></div>
 <div id="rotate">Turn your phone sideways for the full lab.</div>
 
@@ -109,13 +126,14 @@ table.brain td span { display: block; font-size: 11px; color: var(--muted); }
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = v => v.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = v => v.toLocaleString("da-DK", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 // ---------------------------------------------------------------------------------------------
 // Accounts and bank transactions (fictional). Each merchant has the correct account and the
-// account Bo, the busy colleague, tends to use. The last four are new suppliers in week 3.
+// account Bo, the busy colleague, tends to use. The last four only appear from April.
 // ---------------------------------------------------------------------------------------------
 const ACCOUNTS = ["Rent", "Software & IT", "Travel", "Meals & entertainment", "Office supplies", "Marketing", "Phone & internet", "Other"];
+const MEALS = "Meals & entertainment";
 const MERCHANTS = [
   { texts: ["HUSLEJE EJENDOMSSELSKABET NORD", "EJENDOMSSELSKABET NORD A/S LEJE"], acc: "Rent", bo: "Rent", amt: [18500, 21000] },
   { texts: ["MICROSOFT*365 BUSINESS", "MICROSOFT AZURE"], acc: "Software & IT", bo: "Software & IT", amt: [300, 2400] },
@@ -125,41 +143,49 @@ const MERCHANTS = [
   { texts: ["DSB ODENSE KOBENHAVN", "DSB REJSEKORT"], acc: "Travel", bo: "Travel", amt: [120, 650] },
   { texts: ["SAS FLY KASTRUP", "SAS EUROBONUS REJSE"], acc: "Travel", bo: "Travel", amt: [900, 4800] },
   { texts: ["UBER *TRIP", "TAXA 4X35 TAXI", "CABONLINE TAXI"], acc: "Travel", bo: "Other", amt: [90, 480] },
-  { texts: ["HOTEL SCANDIC AARHUS", "HOTEL COMWELL KOLDING"], acc: "Travel", bo: "Meals & entertainment", amt: [950, 2600] },
-  { texts: ["RESTAURANT KOK & VIN", "RESTAURANT SALT KUNDEMIDDAG", "CAFE BIOGRAFEN FROKOST"], acc: "Meals & entertainment", bo: "Travel", amt: [280, 2900] },
+  { texts: ["HOTEL SCANDIC AARHUS", "HOTEL COMWELL KOLDING"], acc: "Travel", bo: MEALS, amt: [950, 2600] },
+  { texts: ["RESTAURANT KOK & VIN", "RESTAURANT SALT KUNDEMIDDAG", "CAFE BIOGRAFEN FROKOST"], acc: MEALS, bo: "Travel", amt: [280, 2900] },
   { texts: ["LYRECO DANMARK", "STAPLES KONTORARTIKLER"], acc: "Office supplies", bo: "Office supplies", amt: [140, 1800] },
-  { texts: ["NETTO KAFFE OG MAELK", "FOETEX KONTOR KAFFE"], acc: "Office supplies", bo: "Meals & entertainment", amt: [80, 420] },
+  { texts: ["NETTO KAFFE OG MAELK", "FOETEX KONTOR KAFFE"], acc: "Office supplies", bo: MEALS, amt: [80, 420] },
   { texts: ["IKEA ODENSE KONTORSTOL", "IKEA TAASTRUP REOL"], acc: "Office supplies", bo: "Other", amt: [400, 3200] },
   { texts: ["FACEBK *ADS", "META ADS KAMPAGNE"], acc: "Marketing", bo: "Marketing", amt: [500, 6000] },
   { texts: ["GOOGLE ADS KAMPAGNE", "GOOGLE*ADS"], acc: "Marketing", bo: "Software & IT", amt: [700, 7500] },
   { texts: ["LINKEDIN ADS", "VISTAPRINT VISITKORT"], acc: "Marketing", bo: "Marketing", amt: [300, 4000] },
   { texts: ["TDC ERHVERV MOBIL", "TELIA MOBIL ABONNEMENT", "NORLYS FIBER INTERNET"], acc: "Phone & internet", bo: "Other", amt: [199, 1200] },
   { texts: ["GEBYR OVERFOERSEL", "BANKGEBYR KVARTAL", "TRYG FORSIKRING"], acc: "Other", bo: "Other", amt: [25, 2400] },
-  { texts: ["WOLT MADLEVERING MOEDE", "WOLT KUNDEMOEDE FROKOST"], acc: "Meals & entertainment", bo: "Other", amt: [150, 1400], isNew: true },
+  { texts: ["WOLT MADLEVERING MOEDE", "WOLT KUNDEMOEDE FROKOST"], acc: MEALS, bo: "Other", amt: [150, 1400], isNew: true },
   { texts: ["ZOOM VIDEO ABONNEMENT", "ZOOM WEBINAR LICENS"], acc: "Software & IT", bo: "Phone & internet", amt: [120, 900], isNew: true },
   { texts: ["Q-PARK PARKERING", "EASYPARK PARKERING"], acc: "Travel", bo: "Other", amt: [30, 250], isNew: true },
   { texts: ["MAILCHIMP NYHEDSBREV", "MAILCHIMP KAMPAGNE"], acc: "Marketing", bo: "Software & IT", amt: [90, 900], isNew: true },
 ];
+const NAMES = ["January", "February", "March", "April", "May", "June"];
+const SIZE = [12, 12, 14, 16, 16, 18];
 
-let seed = 20261208;
+let seed = 20261209;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function txn(mi, day) {
+function txn(mi, month, day) {
   const m = MERCHANTS[mi], text = m.texts[Math.floor(rnd() * m.texts.length)];
-  const amount = Math.round((m.amt[0] + rnd() * (m.amt[1] - m.amt[0])) * 100) / 100;
-  return { text, amount, acc: m.acc, bo: m.bo, isNew: !!m.isNew, date: `${String(day).padStart(2, "0")}.0${3 + Math.floor(rnd() * 3)}.2026` };
+  const amount = Math.round(m.amt[0] + rnd() * (m.amt[1] - m.amt[0]));
+  return { text, amount, acc: m.acc, bo: m.bo, isNew: !!m.isNew, date: `${String(Math.min(day, 28)).padStart(2, "0")}.${String(month + 1).padStart(2, "0")}.2026` };
 }
-// Fixed seed: every player gets the same transactions. Weeks 1-2 cover the 18 regular merchants; week 3 brings
-// four new suppliers, each twice; the autopilot and the hidden test set draw from all 22.
-const WEEK1 = [0, 1, 7, 9, 10, 13, 16, 11, 17, 5].map((m, i) => txn(m, 2 + i));
-const WEEK2 = [14, 3, 8, 7, 9, 12, 4, 2, 6, 15].map((m, i) => txn(m, 13 + i));
-const WEEK3 = [18, 19, 20, 21, 7, 18, 19, 20, 21, 14].map((m, i) => txn(m, 2 + i));
-const AUDIT = Array.from({ length: 24 }, (_, i) => txn(Math.floor(rnd() * MERCHANTS.length), 1 + (i % 28)));
-const TEST = Array.from({ length: MERCHANTS.length * 2 }, (_, i) => txn(i % MERCHANTS.length, 1 + (i % 28)));
+// The same bank lines arrive in all three offices, so the only difference between them is who trains the AI.
+// Fixed seed: every player gets the same lines. January covers most regular merchants; new suppliers start in April.
+const LINES = SIZE.map((n, month) => {
+  const pool = month < 3 ? 18 : 22, out = [txn(0, month, 1)];
+  const order = month === 0 ? [1, 7, 9, 10, 13, 16, 11, 17, 5, 14, 3] : month === 3 ? [18, 19, 20, 21] : [];
+  order.forEach((mi, i) => out.push(txn(mi, month, 2 + i)));
+  while (out.length < n) { let mi = 1 + Math.floor(rnd() * (pool - 1)); if (month >= 3 && rnd() < .3) mi = 18 + Math.floor(rnd() * 4); out.push(txn(mi, month, 2 + out.length)); }
+  return out;
+});
+const monthOf = t => +t.date.slice(3, 5);
+const TEST = Array.from({ length: MERCHANTS.length * 2 }, (_, i) => txn(i % MERCHANTS.length, 6, 1 + (i % 28)));
 
 // ---------------------------------------------------------------------------------------------
 // The model: a multinomial Naive Bayes classifier. It counts which words (and amount sizes) go with
 // which account in the examples it is given, and turns the counts into probabilities.
 // ---------------------------------------------------------------------------------------------
+// Smoothing: added to every count so that an unseen word does not give probability 0. Smaller = more confident.
+const ALPHA = +(new URLSearchParams(location.search).get("alpha") || 0.2);
 function features(t) {
   const words = t.text.toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 3);
   const a = t.amount, size = a < 500 ? "amount:under 500" : a < 2000 ? "amount:500-2,000" : a < 10000 ? "amount:2,000-10,000" : "amount:over 10,000";
@@ -171,13 +197,13 @@ class Model {
     this.n++; this.docs[acc] = (this.docs[acc] || 0) + 1;
     const w = (this.words[acc] = this.words[acc] || {});
     features(t).forEach(f => { w[f] = (w[f] || 0) + 1; this.total[acc] = (this.total[acc] || 0) + 1; this.vocab.add(f); });
-    this.examples.push({ t, acc, right: acc === t.acc, source });
+    const ex = { t, acc, source }; this.examples.push(ex); return ex;
   }
   scores(feats) {
     const V = this.vocab.size + 1;
     const s = ACCOUNTS.map(acc => {
       let v = Math.log(((this.docs[acc] || 0) + 1) / (this.n + ACCOUNTS.length));
-      feats.forEach(x => { v += Math.log(((this.words[acc] && this.words[acc][x]) || 0) + 1) - Math.log((this.total[acc] || 0) + V); });
+      feats.forEach(x => { v += Math.log(((this.words[acc] && this.words[acc][x]) || 0) + ALPHA) - Math.log((this.total[acc] || 0) + ALPHA * V); });
       return v;
     });
     const max = Math.max(...s), e = s.map(v => Math.exp(v - max)), sum = e.reduce((a, b) => a + b, 0);
@@ -189,20 +215,39 @@ class Model {
     const why = f.filter(x => this.words[acc] && this.words[acc][x]).map(x => `"${x.replace("amount:", "amount ")}" seen ${this.words[acc][x]}x`);
     return { acc, p: p[i], why };
   }
-  word(w) { // what the model links one word to, on its own
-    if (!this.n || !this.vocab.has(w)) return null;
-    const p = this.scores([w]), i = p.indexOf(Math.max(...p));
-    return { acc: ACCOUNTS[i], p: p[i] };
-  }
   accuracy(set) { return set.filter(t => this.predict(t).acc === t.acc).length / set.length; }
-  static from(examples) { const m = new Model(); examples.forEach(e => m.learn(e.t, e.acc, e.source)); return m; }
+  static from(examples) { const m = new Model(); examples.forEach(e => { m.learn(e.t, e.acc, e.source); }); m.examples = examples; return m; }
 }
-const AI = { ida: new Model(), you: new Model(), bo: new Model() };
-let boBefore = null;                                          // Bo's AI before the clean-up, for the audit
+
+// Each office: its AI, its ledger (what was actually booked) and how it works.
 const WHO = [["ida", "Ida", "var(--ida)"], ["you", "You", "var(--you)"], ["bo", "Bo", "var(--bo)"]];
-const aiName = (k, name) => k === "you" ? "Your AI" : `${name}'s AI`;
-const HIST = { ida: [0], you: [0], bo: [0] };                 // accuracy on the test set after every example
-const record = k => HIST[k].push(Math.round(AI[k].accuracy(TEST) * 100));
+const aiName = k => ({ ida: "Ida's AI", you: "Your AI", bo: "Bo's AI" })[k];
+const O = {};
+WHO.forEach(([k]) => O[k] = { ai: new Model(), ledger: [], hist: [0], threshold: { ida: .8, you: .7, bo: .5 }[k], reviewMin: 0 });
+const record = k => O[k].hist.push(Math.round(O[k].ai.accuracy(TEST) * 100));
+const lastLearnt = { ida: [], you: [], bo: [] };
+function teach(k, t, acc, source, { auto = false, delay = 0, quiet = false } = {}) {
+  const ex = O[k].ai.learn(t, acc, source);
+  const entry = { t, booked: acc, auto, ex }; O[k].ledger.push(entry); record(k);
+  lastLearnt[k] = features(t).map(f => [f, acc]);
+  if (!quiet) { flying.push({ who: k, right: acc === t.acc, t0: performance.now() + delay });
+    setTimeout(() => { mood[k] = acc === t.acc ? "right" : "wrong"; moodUntil[k] = performance.now() + 900; renderStats(); }, delay + 650); }
+  return entry;
+}
+function relabel(entry, acc) { entry.booked = acc; entry.ex.acc = acc; entry.ex.source = "checked"; }
+const rebuild = k => { O[k].ai = Model.from(O[k].ai.examples); record(k); };
+
+// The consequences in the books. Restaurant bills include 25% VAT (20% of the amount), and only a quarter of that
+// VAT may be deducted, so booking one on the wrong account (or something else as Meals) misstates VAT by 15% of the amount.
+const VAT_SHARE = 0.15;
+function kpis(k, months = 6) {
+  const L = O[k].ledger.filter(e => monthOf(e.t) <= months);
+  const wrong = L.filter(e => e.booked !== e.t.acc);
+  const vat = L.reduce((a, e) => a + ((e.t.acc === MEALS) !== (e.booked === MEALS) ? e.t.amount * VAT_SHARE : 0), 0);
+  const auto = L.filter(e => e.auto).length;
+  return { lines: L.length, auto, autoShare: L.length ? auto / L.length : 0, wrong: wrong.length, wrongDKK: wrong.reduce((a, e) => a + e.t.amount, 0),
+           vat, hours: (auto * 4 - O[k].reviewMin - wrong.length * 15) / 60, acc: O[k].ai.n ? O[k].ai.accuracy(TEST) : 0 };
+}
 
 // ---------------------------------------------------------------------------------------------
 // Pixel art: the greenhouse lab with three glass domes.
@@ -243,22 +288,21 @@ function drawScene(t) {
   }
   R(200, 0, 120, 180, "#0e2429");
 }
-
 function drawDome(who, x, t) {
-  const m = AI[who], acc = accNow[who], base = 140;
+  const m = O[who].ai, acc = accNow[who], base = 140;
   R(x - 22, 141, 44, 9, "#3d4f57"); R(x - 25, 139, 50, 3, "#5b6b73");
   for (let r = 22; r > 0; r -= 7) { cx.globalAlpha = .04; ell(x, 118, r * 1.2, r, COL[who]); } cx.globalAlpha = 1;
   ell(x, 116, 22, 24, "rgba(160,235,220,.08)");
   for (let y = -24; y <= 22; y++) { const w = Math.round(22 * Math.sqrt(1 - (y * y) / (24 * 24))); R(x - w, 116 + y, 1, 1, "#8fe3d0"); R(x + w, 116 + y, 1, 1, "#8fe3d0"); }
   R(x - 21, 138, 43, 1, "#8fe3d0"); R(x - 12, 98, 1, 9, "rgba(255,255,255,.35)");
   if (!m.n) { ell(x, base - 9, 7, 9, "#f3ecd2"); ell(x - 2, base - 12, 1, 1, "#cfe7d9"); ell(x + 3, base - 6, 1, 1, "#cfe7d9"); return; }
-  const size = Math.min(14, 6 + m.n * 0.3), bob = Math.round(Math.sin(t / 400 + x) * 1.2);
+  const size = Math.min(15, 6 + m.n * 0.11), bob = Math.round(Math.sin(t / 400 + x) * 1.2);
   const cy = base - size + bob;
   const body = acc >= .75 ? COL[who] : acc >= .5 ? "#b7c9c2" : "#a99bb8";
   if (acc >= .75) { cx.globalAlpha = .15 + .05 * Math.sin(t / 300); ell(x, cy, size + 5, size + 4, COL[who]); cx.globalAlpha = 1; }
   ell(x, cy, size, size * .85, body); ell(x - 3, cy - 3, 2, 1, "rgba(255,255,255,.45)");
   R(x, cy - size - 4, 1, 4, "#3f8f4f"); ell(x + 2, cy - size - 4, 2, 1, "#57b06a");
-  if (m.n >= 30) ell(x, cy - size - 6, 2, 2, "#ffcf6b");                                   // a flower when it has learnt a lot
+  if (m.n >= 50) ell(x, cy - size - 6, 2, 2, "#ffcf6b");
   const now = performance.now(), md = now < moodUntil[who] ? mood[who] : "idle";
   const ex = Math.max(3, Math.round(size / 3)), ey = cy - 1, blink = (t + x * 97) % 4300 < 130;
   if (acc < .5 || md === "wrong") {
@@ -275,225 +319,237 @@ function drawDome(who, x, t) {
 function loop(t) { drawScene(t); requestAnimationFrame(loop); }
 
 // ---------------------------------------------------------------------------------------------
-// Shared UI pieces
+// Shared UI
 // ---------------------------------------------------------------------------------------------
-const PHASES = ["1 Teach", "2 Suggest", "3 New suppliers", "4 Clean-up", "5 Autopilot", "Audit"];
-function setPhase(i) { $("track").innerHTML = PHASES.map((p, k) => `<span class="${k === i ? "on" : k < i ? "done" : ""}">${p}</span>`).join(""); }
+function setPhase(i) { $("track").innerHTML = NAMES.map((p, k) => `<span class="${k === i ? "on" : k < i ? "done" : ""}">${p.slice(0, 3)}</span>`).join("") + `<span class="${i === 6 ? "on" : ""}">Audit</span>`; }
 function renderStats() {
-  WHO.forEach(([k]) => accNow[k] = AI[k].n ? AI[k].accuracy(TEST) : 0);
-  $("stats").innerHTML = WHO.map(([k, name, col]) => {
-    const a = Math.round(accNow[k] * 100), bad = AI[k].examples.filter(e => !e.right).length, own = AI[k].examples.filter(e => e.source === "accepted AI" && !e.right).length;
-    return `<div class="stat"><label><span style="color:${col}">${aiName(k, name)}</span><b>${a}% right</b></label><div class="meter"><i style="width:${a}%;background:${col}"></i></div>
-      <label style="font-size:16px"><span>${AI[k].n} examples</span><span>${bad} wrong${own ? `, ${own} its own` : ""}</span></label></div>`;
+  WHO.forEach(([k]) => accNow[k] = O[k].ai.n ? O[k].ai.accuracy(TEST) : 0);
+  $("stats").innerHTML = WHO.map(([k, , col]) => {
+    const s = kpis(k), a = Math.round(s.acc * 100), w = Math.round(s.autoShare * 100);
+    return `<div class="stat"><label><span style="color:${col}">${aiName(k)}</span><b>${a}% right</b></label><div class="meter"><i style="width:${a}%;background:${col}"></i></div>
+      <label><span>AI does the work</span><b>${w}%</b></label><div class="meter"><i style="width:${w}%;background:#b49cff"></i></div>
+      <label style="font-size:15px"><span>Booked wrong</span><span class="${s.wrongDKK ? "bad" : ""}">DKK ${fmt(s.wrongDKK)}</span></label></div>`;
   }).join("");
+  if ($("brain").style.display === "block") renderBrain();
 }
 const panel = html => { $("panel").innerHTML = html; $("panel").scrollTop = 0; drawCurves(); };
-
-function teach(who, t, acc, source, delay) {
-  AI[who].learn(t, acc, source); record(who);
-  flying.push({ who, right: acc === t.acc, t0: performance.now() + delay });
-  setTimeout(() => { mood[who] = acc === t.acc ? "right" : "wrong"; moodUntil[who] = performance.now() + 900; renderStats(); }, delay + 650);
-}
-
-// The learning curve: test-set accuracy after every example, for all three AIs.
-const curveHTML = (title = "Learning curve") => `<h3>${title}</h3><canvas class="curve" width="456" height="130"></canvas>
-  <div class="legend">${WHO.map(([k, n, c]) => `<span style="color:${c}">— ${aiName(k, n)}</span>`).join("")}</div>
-  <div class="muted">% right on ${TEST.length} test lines the AIs never train on, after each example.</div>`;
-function drawCurves() {
-  $("panel").querySelectorAll("canvas.curve").forEach(c => {
-    const g = c.getContext("2d"), W = c.width, H = c.height, L = 30, B = 18;
-    g.fillStyle = "#08181c"; g.fillRect(0, 0, W, H);
-    g.font = "14px VT323, monospace"; g.fillStyle = "#6f958d"; g.strokeStyle = "#1d3f3c";
-    [0, 25, 50, 75, 100].forEach(v => { const y = H - B - (H - B - 8) * v / 100; g.beginPath(); g.moveTo(L, y); g.lineTo(W - 6, y); g.stroke(); g.fillText(v + "%", 2, y + 4); });
-    const maxN = Math.max(30, ...WHO.map(([k]) => HIST[k].length - 1));
-    g.fillText("examples →", W - 76, 16);
-    [[10, "wk 1"], [20, "wk 2"], [30, "wk 3"]].forEach(([n, lab]) => { const x = L + (W - L - 8) * n / maxN; g.strokeStyle = "#2f6a66"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 6); g.lineTo(x, H - B); g.stroke(); g.setLineDash([]); g.fillText(lab, x - 26, H - 4); });
-    WHO.forEach(([k], j) => {
-      g.strokeStyle = COL[k]; g.lineWidth = 2; g.beginPath();
-      HIST[k].forEach((v, i) => { const x = L + (W - L - 8) * i / maxN, y = H - B - (H - B - 8) * v / 100 + (j - 1); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-      g.stroke(); g.lineWidth = 1;
-    });
-  });
-}
-
-// What each AI links a few telling words to: the learnt parameters, made visible.
-const PROBES = ["uber", "taxi", "restaurant", "google", "ads", "adobe", "netto", "ikea", "telia", "wolt", "zoom", "parkering", "mailchimp"];
-function brainHTML(words) {
-  const rows = words.filter(w => WHO.some(([k]) => AI[k].vocab.has(w)));
-  if (!rows.length) return "";
-  return `<h3>What the AIs have learnt</h3><p class="muted">For each word: the account each AI links it to, and how sure it is from that word alone.</p>
-    <table class="res brain"><tr><th>Word</th>${WHO.map(([k, n, c]) => `<th style="color:${c}">${n}</th>`).join("")}</tr>
-    ${rows.map(w => `<tr><td>"${w}"</td>${WHO.map(([k]) => { const r = AI[k].word(w); if (!r) return `<td class="muted">not seen</td>`;
-      const right = MERCHANTS.some(m => m.acc === r.acc && m.texts.some(t => t.toLowerCase().includes(w)));
-      return `<td class="${right ? "ok" : "bad"}">${esc(r.acc)}<span>${Math.round(r.p * 100)}% sure</span></td>`; }).join("")}</tr>`).join("")}</table>`;
-}
-
 const txnCard = (t, n, total) => `<div class="txn"><div class="top"><span>Bank line ${n}/${total}</span><span>${t.date}</span></div>
   <div class="text">${esc(t.text)}</div>${t.isNew ? `<div class="new">New supplier</div>` : ""}<div class="amt">DKK ${fmt(t.amount)}</div></div>`;
 const accButtons = suggest => `<div class="accounts">${ACCOUNTS.map(a => `<button class="acc ${a === suggest ? "suggest" : ""}" data-a="${esc(a)}">${esc(a)}</button>`).join("")}</div>`;
 const mark = (acc, t) => acc === t.acc ? `<span class="ok">${esc(acc)} ✓</span>` : `<span class="bad">${esc(acc)} ✗</span>`;
 const guess = g => `${esc(g.acc)} (${Math.round(g.p * 100)}%)`;
+function learntLine() {
+  const acc = lastLearnt.you[0] && lastLearnt.you[0][1], ws = lastLearnt.you.map(([f]) => `"${esc(f.replace("amount:", "amount "))}"`);
+  return `<div class="learnt">Your AI just learnt: ${ws.join(", ")} <b>+1 on ${esc(acc)}</b></div>`;
+}
+
+const curveHTML = () => `<h3>Learning curve</h3><canvas class="curve" width="456" height="120"></canvas>
+  <div class="legend">${WHO.map(([k, , c]) => `<span style="color:${c}">— ${aiName(k)}</span>`).join("")}</div>
+  <div class="muted">% right on ${TEST.length} test lines the AIs never train on, after each example.</div>`;
+function drawCurves() {
+  $("panel").querySelectorAll("canvas.curve").forEach(c => {
+    const g = c.getContext("2d"), W = c.width, H = c.height, L = 30, B = 8;
+    g.fillStyle = "#08181c"; g.fillRect(0, 0, W, H);
+    g.font = "14px VT323, monospace"; g.fillStyle = "#6f958d"; g.strokeStyle = "#1d3f3c";
+    [0, 50, 100].forEach(v => { const y = H - B - (H - B - 8) * v / 100; g.beginPath(); g.moveTo(L, y); g.lineTo(W - 6, y); g.stroke(); g.fillText(v + "%", 2, y + 4); });
+    const maxN = Math.max(90, ...WHO.map(([k]) => O[k].hist.length - 1));
+    WHO.forEach(([k], j) => { g.strokeStyle = COL[k]; g.lineWidth = 2; g.beginPath();
+      O[k].hist.forEach((v, i) => { const x = L + (W - L - 8) * i / maxN, y = H - B - (H - B - 8) * v / 100 + (j - 1); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1; });
+  });
+}
+
+// Inside the AIs: the learnt counts per account, which are the model's "weights".
+let brainTab = "you";
+const TRUTH = {};
+MERCHANTS.forEach(mm => mm.texts.forEach(tx => tx.toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 3).forEach(w => (TRUTH[w] = TRUTH[w] || new Set()).add(mm.acc))));
+function renderBrain() {
+  const m = O[brainTab].ai, fresh = new Set(lastLearnt[brainTab].map(([f, a]) => a + "|" + f));
+  $("brain").innerHTML = `<h2>Inside the AIs</h2>
+    <div class="tabs">${WHO.map(([k]) => `<button data-k="${k}" class="${k === brainTab ? "on" : ""}">${aiName(k)}</button>`).join("")}<button id="closebrain" style="margin-left:auto">Close</button></div>
+    <p class="muted" style="color:#b9aee0">This is everything the model knows: for each account, how many times each word has been seen there. A bigger number is a stronger link.
+      Red: linked to an account it does not belong to. Yellow ring: what it learnt last.</p>
+    ${m.n ? ACCOUNTS.map(acc => { const w = m.words[acc] || {}; const top = Object.entries(w).filter(([f]) => !f.startsWith("amount:")).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      return `<div class="acct"><div class="name"><span>${esc(acc)}</span><span>${m.docs[acc] || 0} examples</span></div>
+        <div class="chips">${top.length ? top.map(([f, c]) => `<span class="chip ${TRUTH[f] && !TRUTH[f].has(acc) ? "bad" : ""} ${fresh.has(acc + "|" + f) ? "fresh" : ""}">${esc(f)} ${c}</span>`).join("") : `<span class="muted">nothing yet</span>`}</div></div>`; }).join("")
+      : `<p>Empty. It has not seen a single example yet.</p>`}`;
+  $("brain").querySelectorAll(".tabs button[data-k]").forEach(b => b.onclick = () => { brainTab = b.dataset.k; renderBrain(); });
+  $("closebrain").onclick = () => $("brain").style.display = "none";
+}
+$("brainbtn").onclick = () => { const open = $("brain").style.display === "block"; $("brain").style.display = open ? "none" : "block"; if (!open) renderBrain(); };
+
+// ---------------------------------------------------------------------------------------------
+// The colleagues work through their month in the background
+// ---------------------------------------------------------------------------------------------
+function colleague(k, month, quiet = false) {
+  const careful = k === "ida";
+  LINES[month].forEach((t, i) => {
+    const d = i * 90;
+    if (month === 0) return teach(k, t, careful ? t.acc : t.bo, "own", { delay: d, quiet });
+    const g = O[k].ai.predict(t);
+    if (month >= 2 && g.p >= O[k].threshold) {
+      const e = teach(k, t, g.acc, "AI booked", { auto: true, delay: d, quiet });
+      if (careful && g.acc !== t.acc) relabel(e, t.acc);                                  // Ida checks and corrects
+      return;
+    }
+    teach(k, t, careful ? t.acc : g.acc, careful ? "own" : "accepted AI", { delay: d, quiet }); // Bo accepts the suggestion
+  });
+  if (careful && month >= 2) { O.ida.reviewMin += O.ida.ledger.filter(e => e.auto && monthOf(e.t) === month + 1).length; rebuild("ida"); }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Game flow
 // ---------------------------------------------------------------------------------------------
 function intro() {
   setPhase(-1);
-  panel(`<h2>Welcome to the lab</h2>
-    <p>Three colleagues in the finance team each train an AI to book bank transactions to the right account:
-      <b style="color:var(--ida)">Ida</b> is careful, <b style="color:var(--bo)">Bo</b> is always busy, and the third one is <b style="color:var(--you)">you</b>.</p>
-    <p><b>Week 1</b> the AIs watch their colleague book. <b>Week 2</b> they suggest accounts. <b>Week 3</b> new suppliers turn up.
-      <b>Week 4</b> you get to clean up Bo's training data. <b>Week 5</b> the AIs book alone, and then the auditor arrives.</p>
-    <div class="lesson">This is real machine learning. Each AI is a small Naive Bayes classifier: it counts which words and amounts go with which account in its examples,
-      and turns the counts into probabilities. It is retrained after every example. The learning curve shows how often each AI is right on ${TEST.length} test lines it never sees in training.
-      It is not a language model: those cannot be trained in a game.</div>
-    <button class="btn" id="go">Start week 1</button>`);
-  $("go").onclick = () => week1(0);
+  panel(`<h2>Welcome to the finance team</h2>
+    <p>It's January. Three colleagues each book the bank lines for their own office, and each office has a new AI assistant that learns from the person using it:
+      <b style="color:var(--ida)">Ida</b> in Aarhus is careful, <b style="color:var(--bo)">Bo</b> in Copenhagen is always busy, and you run Odense. The same kinds of bills arrive in all three offices.</p>
+    <p><b>January:</b> you book everything yourself while the AI watches. <b>February:</b> it starts suggesting. <b>From March:</b> it books the lines it is sure about on its own,
+      and you only get the rest, so your inbox should shrink as it learns. In <b>June</b> the auditor checks the books.</p>
+    <div class="lesson">This is real machine learning: each AI is a small Naive Bayes classifier that counts which words and amounts go with which account, and it is retrained after every line.
+      Open <b>Inside the AIs</b> at any time to see exactly what each one has learnt.</div>
+    <button class="btn" id="go">Start January</button>`);
+  $("go").onclick = () => startMonth(0);
 }
 
-function week1(i) {
-  setPhase(0);
-  if (i >= WEEK1.length) return weekEnd(1);
-  const t = WEEK1[i];
-  panel(`<h2>Week 1: teach</h2><p class="muted">Book this line to the right account. Your AI learns from your choice, Ida's from hers and Bo's from his.</p>
-    ${txnCard(t, i + 1, WEEK1.length)}${accButtons(null)}<div id="after"></div>`);
+function startMonth(m) {
+  setPhase(m);
+  colleague("ida", m); colleague("bo", m);
+  const intros = [
+    `<p>Book each line to the right account. The AI only watches this month: every line you book is a training example.</p>`,
+    `<p>The AI now suggests an account for every line. Keep it if it's right, or correct it. Ida checks every suggestion; Bo accepts them all.</p>`,
+    `<p>From now on the AI books a line <b>on its own</b> when it is sure enough. You only get the lines it is unsure about. How sure must it be?</p>`,
+    `<div class="event"><b>New suppliers:</b> Wolt, Zoom, parking and Mailchimp start sending bills. None of the AIs has seen them before.</div>`,
+    `<p>Business is growing: more lines every month. The AI should be doing more and more of the work.</p>`,
+    `<p>The last month before the half-year close. After this the auditor checks every office's books.</p>`,
+  ][m];
+  const thr = m >= 2 ? `<h3>Your AI books on its own when it is at least ...</h3>
+    <div class="choice">${[[.5, "50%", "less work, more risk"], [.7, "70%", "balanced"], [.9, "90%", "more work, fewer mistakes"]].map(([v, l, d]) =>
+      `<button data-v="${v}" class="${O.you.threshold === v ? "on" : ""}"><b>${l}</b>${d}</button>`).join("")}</div>
+    <p class="muted">Ida uses 80% and checks everything her AI books. Bo uses 50% and checks nothing.</p>` : "";
+  panel(`<h2>${NAMES[m]}</h2>${intros}<p class="muted">${LINES[m].length} bank lines this month.</p>${thr}<button class="btn" id="go">Open the inbox</button>`);
+  $("panel").querySelectorAll(".choice button").forEach(b => b.onclick = () => { O.you.threshold = +b.dataset.v; $("panel").querySelectorAll(".choice button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("go").onclick = () => m < 2 ? manual(m, LINES[m].map((t, i) => i), 0) : autoBook(m);
+}
+
+function autoBook(m) {
+  const auto = [], manualIdx = [];
+  LINES[m].forEach((t, i) => { const g = O.you.ai.predict(t); g.p >= O.you.threshold ? auto.push([i, g]) : manualIdx.push(i); });
+  auto.forEach(([i, g], j) => teach("you", LINES[m][i], g.acc, "AI booked", { auto: true, delay: j * 120 }));
+  const share = Math.round(100 * auto.length / LINES[m].length);
+  panel(`<h2>${NAMES[m]}: the AI's turn</h2>
+    <p>Your AI was at least ${Math.round(O.you.threshold * 100)}% sure about <b>${auto.length} of ${LINES[m].length}</b> lines and booked them on its own.</p>
+    <div class="inbox"><span>AI ${auto.length}</span><div class="bar"><i style="width:${share}%;background:#b49cff"></i><i style="width:${100 - share}%;background:#3d6e6c"></i></div><span>You ${manualIdx.length}</span></div>
+    <div class="list">${auto.map(([i, g]) => `<div><span>${esc(LINES[m][i].text)} <span class="muted">DKK ${fmt(LINES[m][i].amount)}</span></span><span class="warn">${esc(g.acc)} ${Math.round(g.p * 100)}%</span></div>`).join("") || `<div><span class="muted">Nothing: it is not sure enough about any line yet.</span></div>`}</div>
+    <p class="muted">Lines the AI books also become training examples. If one is wrong and nobody checks, the AI learns its own mistake.</p>
+    <button class="btn" id="go">${manualIdx.length ? `Book the ${manualIdx.length} unsure lines` : "Go to the month-end check"}</button>`);
+  $("go").onclick = () => manualIdx.length ? manual(m, manualIdx, 0) : review(m);
+}
+
+function manual(m, idx, j) {
+  if (j >= idx.length) return m < 2 ? monthEnd(m) : review(m);
+  const t = LINES[m][idx[j]], g = O.you.ai.predict(t), suggest = m >= 1, seen = O.you.ai.n;
+  panel(`<h2>${NAMES[m]}: your inbox</h2><p class="muted">${suggest ? "Keep the AI's suggestion (marked AI) or correct it." : "Book the line. Your AI learns from your choice."}</p>
+    ${txnCard(t, j + 1, idx.length)}
+    ${suggest ? `<div class="suggestion">Your AI suggests <b>${esc(g.acc)}</b> (${Math.round(g.p * 100)}% sure)
+      <div class="why">${g.why.length ? "Because: " + esc(g.why.slice(0, 3).join(", ")) : "It has never seen these words, so it is guessing."}</div></div>` : ""}
+    ${accButtons(suggest ? g.acc : null)}<div id="after"></div>`);
   $("panel").querySelectorAll(".acc").forEach(b => b.onclick = () => {
-    const mine = b.dataset.a, before = AI.you.predict(t), seenBefore = AI.you.n;
+    const pick = b.dataset.a;
     $("panel").querySelectorAll(".acc").forEach(x => { x.disabled = true; if (x === b) x.classList.add("picked"); });
-    teach("ida", t, t.acc, "own", 0); teach("you", t, mine, "own", 120); teach("bo", t, t.bo, "own", 240);
-    const after = AI.you.predict(t);
+    teach("you", t, pick, suggest ? (pick === g.acc ? "accepted AI" : "corrected AI") : "own");
+    const after = O.you.ai.predict(t);
+    const idaE = O.ida.ledger.find(e => e.t === t), boE = O.bo.ledger.find(e => e.t === t);
     $("after").innerHTML = `<div class="reveal">
-      <div class="who"><b style="color:var(--ida)">Ida</b><span>${mark(t.acc, t)}</span></div>
-      <div class="who"><b style="color:var(--you)">You</b><span>${mark(mine, t)}</span></div>
-      <div class="who"><b style="color:var(--bo)">Bo</b><span>${mark(t.bo, t)}${t.bo !== t.acc ? ` <span class="muted">(in a hurry)</span>` : ""}</span></div></div>
-      <div class="learnt" style="margin-top:8px">Your AI on this line: before <b>${seenBefore ? guess(before) : "no idea yet (no examples)"}</b> → after learning <b>${guess(after)}</b></div>
-      ${curveHTML()}
-      <button class="btn" id="next">${i + 1 < WEEK1.length ? "Next line" : "End of week 1"}</button>`;
-    drawCurves();
-    $("next").onclick = () => week1(i + 1);
+      <div class="who"><b style="color:var(--you)">You</b><span>${mark(pick, t)}</span></div>
+      <div class="who"><b style="color:var(--ida)">Ida</b><span>${idaE ? mark(idaE.booked, t) : ""}${idaE && idaE.auto ? ` <span class="muted">(her AI, checked)</span>` : ""}</span></div>
+      <div class="who"><b style="color:var(--bo)">Bo</b><span>${boE ? mark(boE.booked, t) : ""}${boE && boE.auto ? ` <span class="muted">(his AI, unchecked)</span>` : boE && m >= 1 ? ` <span class="muted">(accepted his AI)</span>` : ""}</span></div></div>
+      ${learntLine()}
+      <div class="muted" style="margin-top:4px">On this line your AI now says <b>${guess(after)}</b>${seen ? ` (before: ${guess(g)})` : ""}.</div>
+      <button class="btn" id="next">${j + 1 < idx.length ? "Next line" : m < 2 ? "Close the month" : "Month-end check"}</button>`;
+    $("next").onclick = () => manual(m, idx, j + 1);
   });
 }
 
-function suggestWeek(week, list, i) {
-  setPhase(week - 1);
-  if (i >= list.length) return weekEnd(week);
-  const t = list[i], mine = AI.you.predict(t);
-  const repeat = week === 3 && list.slice(0, i).some(x => x.text.split(" ")[0] === t.text.split(" ")[0]);
-  panel(`<h2>Week ${week}: ${week === 2 ? "suggest" : "new suppliers"}</h2>
-    <p class="muted">${week === 2 ? "Your AI suggests an account (marked AI). Keep it, or pick another one to correct it." :
-      repeat ? "This supplier came earlier this week. Has your AI learnt it?" : "A supplier the AIs have never seen. Watch how unsure they are."}</p>
-    ${txnCard(t, i + 1, list.length)}
-    <div class="suggestion">Your AI suggests <b>${esc(mine.acc)}</b> (${Math.round(mine.p * 100)}% sure)
-      <div class="why">${mine.why.length ? "Because: " + esc(mine.why.slice(0, 3).join(", ")) : "It has never seen these words, so it is guessing from the amount."}</div></div>
-    ${accButtons(mine.acc)}<div id="after"></div>`);
-  $("panel").querySelectorAll(".acc").forEach(b => b.onclick = () => {
-    const pick = b.dataset.a, ida = AI.ida.predict(t), bo = AI.bo.predict(t);
-    $("panel").querySelectorAll(".acc").forEach(x => { x.disabled = true; if (x === b) x.classList.add("picked"); });
-    teach("ida", t, t.acc, ida.acc === t.acc ? "accepted AI" : "corrected AI", 0);
-    teach("you", t, pick, pick === mine.acc ? "accepted AI" : "corrected AI", 120);
-    teach("bo", t, bo.acc, "accepted AI", 240);
-    const after = AI.you.predict(t);
-    const note = pick === mine.acc ? (pick === t.acc ? "kept a correct suggestion" : "kept a wrong suggestion: your AI now learns its own mistake")
-      : (pick === t.acc ? "corrected the AI" : "changed it, but to a wrong account");
-    $("after").innerHTML = `<div class="reveal">
-      <div class="who"><b style="color:var(--ida)">Ida</b><span>AI said ${mark(ida.acc, t)} ${ida.acc === t.acc ? "" : `→ she corrected it to <span class="ok">${esc(t.acc)}</span>`}</span></div>
-      <div class="who"><b style="color:var(--you)">You</b><span>${mark(pick, t)} <span class="muted">(${note})</span></span></div>
-      <div class="who"><b style="color:var(--bo)">Bo</b><span>AI said ${mark(bo.acc, t)} <span class="muted">→ accepted without looking</span></span></div></div>
-      <div class="learnt" style="margin-top:8px">Your AI on this line: before <b>${guess(mine)}</b> → after learning <b>${guess(after)}</b></div>
-      ${curveHTML()}
-      <button class="btn" id="next">${i + 1 < list.length ? "Next line" : `End of week ${week}`}</button>`;
-    drawCurves();
-    $("next").onclick = () => suggestWeek(week, list, i + 1);
-  });
+function review(m) {
+  const autos = O.you.ledger.filter(e => e.auto && monthOf(e.t) === m + 1);
+  if (!autos.length) return monthEnd(m);
+  panel(`<h2>${NAMES[m]}: month-end check</h2>
+    <p>Your AI booked ${autos.length} lines on its own. Check them? Every line you check costs a minute, but each wrong booking you correct teaches the AI.
+      Lines you don't check stay as they are, also in its training data.</p>
+    <div class="list">${autos.map((e, i) => `<div><span>${esc(e.t.text)} <span class="muted">DKK ${fmt(e.t.amount)}</span></span>
+      <select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.booked ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
+    <button class="btn" id="save">Save my check</button><button class="btn alt" id="skip">Skip the check</button>`);
+  $("panel").querySelectorAll(".list select").forEach(s => s.onchange = () => s.classList.toggle("changed", s.value !== autos[+s.dataset.i].booked));
+  $("save").onclick = () => {
+    let fixed = 0;
+    $("panel").querySelectorAll(".list select").forEach(s => { const e = autos[+s.dataset.i]; if (s.value !== e.booked) { relabel(e, s.value); fixed++; } });
+    O.you.reviewMin += autos.length; if (fixed) rebuild("you"); renderStats(); monthEnd(m, { checked: true, fixed });
+  };
+  $("skip").onclick = () => monthEnd(m, { checked: false });
 }
 
-function weekEnd(w) {
-  const lines = WHO.map(([k, n, c]) => `<div class="who"><b style="color:${c}">${n}</b><span>${Math.round(AI[k].accuracy(TEST) * 100)}% right on the test set, from ${AI[k].n} examples</span></div>`).join("");
-  const text = {
-    1: `<div class="lesson">Look at "What the AIs have learnt": Bo's AI copied his habits, such as taxis as "Other" and restaurant bills as "Travel". The AI learns whatever its colleague does.</div>
-        <p><b>Week 2:</b> now the AI suggests the account. Ida checks every suggestion and corrects it. Bo is busy, so he accepts whatever the AI suggests. What will you do?</p>`,
-    2: `<div class="lesson">Bo's AI now learns from its own guesses: every wrong suggestion he accepted became a wrong example, which makes the same mistake more likely next time. That is a feedback loop.</div>
-        <p><b>Week 3:</b> four new suppliers start sending bills. None of the AIs has seen their names.</p>`,
-    3: `<div class="lesson">The first time a new supplier came, the AIs could only guess from the amount or a shared word. The second time, the AIs that had been given the right answer knew it.
-        That is learning from examples, line by line.</div>
-        <p><b>Week 4:</b> the finance manager asks you to look at Bo's training data before the busy month.</p>`,
-  }[w];
-  panel(`<h2>End of week ${w}</h2><div class="reveal">${lines}</div>${text}
-    ${brainHTML(w === 3 ? ["wolt", "zoom", "parkering", "mailchimp", "uber", "google"] : PROBES.slice(0, 9))}
-    ${curveHTML()}
-    <button class="btn" id="go">${w < 3 ? `Start week ${w + 1}` : "Start week 4"}</button>`);
-  $("go").onclick = () => w === 1 ? suggestWeek(2, WEEK2, 0) : w === 2 ? suggestWeek(3, WEEK3, 0) : cleanup();
+function monthEnd(m, info = {}) {
+  renderStats();
+  const rows = WHO.map(([k, , c]) => { const all = kpis(k, m + 1), prev = kpis(k, m);
+    const mon = { lines: all.lines - prev.lines, auto: all.auto - prev.auto, wrong: all.wrong - prev.wrong, wrongDKK: all.wrongDKK - prev.wrongDKK };
+    return `<tr><td style="color:${c}">${aiName(k)}</td><td>${mon.auto}/${mon.lines}</td><td class="${mon.wrong ? "bad" : "ok"}">${mon.wrong}</td><td>DKK ${fmt(mon.wrongDKK)}</td><td>${Math.round(all.acc * 100)}%</td></tr>`; }).join("");
+  const events = [];
+  if (info.checked !== undefined) events.push(info.checked ? `<div class="lesson">You checked the AI's bookings${info.fixed ? ` and corrected ${info.fixed}. It has relearnt those lines.` : " and found nothing to correct."}</div>`
+    : `<div class="event">You skipped the check. Any mistakes the AI made this month are now part of its training data.</div>`);
+  if (m === 2) {
+    const vat = WHO.map(([k, n, c]) => { const v = kpis(k, 3).vat; return `<div class="who"><b style="color:${c}">${n}</b><span class="${v ? "bad" : "ok"}">${v ? `VAT misstated by DKK ${fmt(v)}` : "No VAT error"}</span></div>`; }).join("");
+    events.push(`<h3>Quarterly VAT return</h3><p class="muted">Only a quarter of the VAT on restaurant bills may be deducted. A restaurant bill booked as Travel deducts too much VAT; a coffee run booked as Meals deducts too little.</p><div class="reveal">${vat}</div>`);
+  }
+  panel(`<h2>${NAMES[m]} closed</h2>
+    <table class="res"><tr><th></th><th>AI booked</th><th>Wrong</th><th>Wrong DKK</th><th>Test</th></tr>${rows}</table>
+    ${events.join("")}${curveHTML()}
+    <button class="btn" id="go">${m === 4 ? "Continue" : m < 5 ? `Start ${NAMES[m + 1]}` : "Call in the auditor"}</button>`);
+  $("go").onclick = () => m === 4 ? helpBo() : m < 5 ? startMonth(m + 1) : audit();
 }
 
-function cleanup() {
-  setPhase(3);
-  boBefore = Model.from(AI.bo.examples);
-  const ex = AI.bo.examples.map(e => ({ ...e }));
-  panel(`<h2>Week 4: clean up Bo's data</h2>
-    <p class="muted">These are the ${ex.length} examples Bo's AI learnt from. Some are wrong. Find them and pick the right account, then retrain his AI from scratch.</p>
-    <div class="clean">${ex.map((e, i) => `<div><span>${esc(e.t.text)} <span class="muted">DKK ${fmt(e.t.amount)}</span></span>
-      <select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.acc ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
-    <p id="cnt" class="muted">0 examples changed.</p>
-    <button class="btn" id="retrain">Retrain Bo's AI</button><div id="after"></div>`);
-  $("panel").querySelectorAll(".clean select").forEach(s => s.onchange = () => {
-    const e = ex[+s.dataset.i]; e.acc = s.value; e.right = e.acc === e.t.acc;
-    s.classList.toggle("changed", s.value !== AI.bo.examples[+s.dataset.i].acc);
-    $("cnt").textContent = `${$("panel").querySelectorAll(".clean select.changed").length} examples changed.`;
-  });
-  $("retrain").onclick = () => {
-    const before = Math.round(AI.bo.accuracy(TEST) * 100), changed = $("panel").querySelectorAll(".clean select.changed").length;
-    AI.bo = Model.from(ex);
-    record("bo"); renderStats(); mood.bo = "right"; moodUntil.bo = performance.now() + 1200;
-    const after = Math.round(AI.bo.accuracy(TEST) * 100), left = ex.filter(e => !e.right).length;
-    $("retrain").disabled = true; $("panel").querySelectorAll(".clean select").forEach(s => s.disabled = true);
-    $("after").innerHTML = `<div class="learnt" style="margin-top:8px">You changed ${changed} examples. Bo's AI: <b>${before}% → ${after}%</b> right on the test set.
-        ${left ? `${left} wrong examples are still in his data.` : "His data is now clean."}</div>
-      <div class="lesson">Same algorithm, same number of examples, only the labels changed. Cleaning the training data is often the fastest way to a better model.</div>
-      ${curveHTML()}<button class="btn" id="go">Start week 5: autopilot</button>`;
-    drawCurves();
-    $("go").onclick = autopilot;
+function helpBo() {
+  const before = Math.round(O.bo.ai.accuracy(TEST) * 100), wrong = O.bo.ai.examples.filter(e => e.acc !== e.t.acc).length;
+  panel(`<h2>Bo asks for help</h2>
+    <div class="event">"My AI keeps booking taxis as Other and restaurants as Travel. Could you look at what it learnt from? I don't have time."
+      Bo's AI is right ${before}% of the time, and ${wrong} of its ${O.bo.ai.n} training examples are wrong.</div>
+    <p>Correcting his examples takes you a while, but his AI will be retrained on clean data. Or you can leave it to Bo.</p>
+    <button class="btn" id="yes">Clean Bo's data</button><button class="btn alt" id="no">Not my job</button>`);
+  $("no").onclick = () => startMonth(5);
+  $("yes").onclick = () => {
+    const ex = O.bo.ai.examples;
+    panel(`<h2>Cleaning Bo's data</h2><p class="muted">Bo's ${ex.length} training examples. Find the wrong ones and pick the right account, then retrain his AI.</p>
+      <div class="list">${ex.map((e, i) => `<div><span>${esc(e.t.text)}</span><select data-i="${i}">${ACCOUNTS.map(a => `<option ${a === e.acc ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>`).join("")}</div>
+      <button class="btn" id="retrain">Retrain Bo's AI</button><div id="after"></div>`);
+    $("panel").querySelectorAll(".list select").forEach(s => s.onchange = () => s.classList.toggle("changed", s.value !== ex[+s.dataset.i].acc));
+    $("retrain").onclick = () => {
+      let n = 0; $("panel").querySelectorAll(".list select").forEach(s => { const e = ex[+s.dataset.i]; if (s.value !== e.acc) { e.acc = s.value; e.source = "checked"; n++; } });
+      O.you.reviewMin += Math.round(ex.length / 2);
+      rebuild("bo"); renderStats(); mood.bo = "right"; moodUntil.bo = performance.now() + 1200;
+      $("retrain").disabled = true;
+      $("after").innerHTML = `<div class="lesson">You corrected ${n} examples. Bo's AI: <b>${before}% → ${Math.round(O.bo.ai.accuracy(TEST) * 100)}%</b> right, without a single new example.
+        His past bookings are still wrong in the books, though: cleaning the data fixes the future, not the past.</div><button class="btn" id="go">Start June</button>`;
+      $("go").onclick = () => startMonth(5);
+    };
   };
 }
 
-function autopilot() {
-  setPhase(4);
-  panel(`<h2>Week 5: autopilot</h2><p class="muted">The busiest month of the year. The AIs book 24 new bank lines on their own; nobody checks or teaches them.</p>
-    <div class="ticker" id="ticker"><div style="font-weight:700"><span>Bank line</span><span style="color:var(--ida)">Ida</span><span style="color:var(--you)">You</span><span style="color:var(--bo)">Bo*</span><span style="color:var(--bo)">Bo</span></div></div>
-    <p class="muted">Bo* = Bo's AI before your clean-up, Bo = after.</p><p id="tally" class="muted"></p><div id="after"></div>`);
-  const models = [["ida", AI.ida], ["you", AI.you], ["bo0", boBefore], ["bo", AI.bo]], score = {};
-  AUDIT.forEach((t, i) => setTimeout(() => {
-    const cells = models.map(([k, m]) => { const ok = m.predict(t).acc === t.acc; score[k] = (score[k] || 0) + ok;
-      if (AI[k]) { mood[k] = ok ? "right" : "wrong"; moodUntil[k] = performance.now() + 400; } return `<span class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</span>`; });
-    $("ticker").insertAdjacentHTML("beforeend", `<div><span>${esc(t.text)}</span>${cells.join("")}</div>`);
-    $("ticker").scrollTop = 1e6;
-    $("tally").textContent = `Booked ${i + 1}/24 · right: Ida ${score.ida || 0}, you ${score.you || 0}, Bo before clean-up ${score.bo0 || 0}, after ${score.bo || 0}`;
-    if (i === AUDIT.length - 1) { $("after").innerHTML = `<button class="btn" id="go">Call in the auditor</button>`; $("go").onclick = audit; }
-  }, i * 200));
-}
-
 function audit() {
-  setPhase(5);
-  const rows = [["ida", "Ida's AI", "var(--ida)", AI.ida], ["you", "Your AI", "var(--you)", AI.you],
-                ["bo0", "Bo's AI before clean-up", "var(--bo)", boBefore || AI.bo], ["bo", "Bo's AI after clean-up", "var(--bo)", AI.bo]].map(([k, name, col, m]) => {
-    const wrong = AUDIT.filter(t => m.predict(t).acc !== t.acc), mistakes = {};
-    wrong.forEach(t => { const key = `${t.acc} → ${m.predict(t).acc}`; mistakes[key] = (mistakes[key] || 0) + 1; });
-    return { k, name, col, right: AUDIT.length - wrong.length, amount: wrong.reduce((a, t) => a + t.amount, 0),
-             top: Object.entries(mistakes).sort((a, b) => b[1] - a[1])[0], bad: m.examples.filter(e => !e.right).length,
-             own: m.examples.filter(e => e.source === "accepted AI" && !e.right).length, test: Math.round(m.accuracy(TEST) * 100) };
-  });
-  panel(`<h2>The audit</h2><p class="muted">The auditor checks the 24 lines booked on autopilot.</p>
-    <table class="res"><tr><th></th><th>Right</th><th>Booked wrong</th><th>Bad examples</th></tr>
-      ${rows.map(r => `<tr><td style="color:${r.col}">${r.name}</td><td>${r.right}/24</td><td>DKK ${fmt(r.amount)}</td><td>${r.bad}${r.own ? ` (${r.own} own)` : ""}</td></tr>`).join("")}</table>
-    ${rows.map(r => `<div class="who"><b style="color:${r.col}">${r.name.replace("'s AI", "").replace("Your AI", "You").replace(" before clean-up", "*").replace(" after clean-up", "")}</b>
-      <span>${r.top ? `Most common mistake: ${esc(r.top[0])} (${r.top[1]}x)` : "No mistakes."}</span></div>`).join("")}
-    ${curveHTML("The whole story")}
-    ${brainHTML(PROBES)}
+  setPhase(6);
+  const R6 = WHO.map(([k, n, c]) => ({ k, n, c, ...kpis(k), own: O[k].ai.examples.filter(e => e.source === "AI booked" && e.acc !== e.t.acc).length,
+    june: kpis(k, 6).auto - kpis(k, 5).auto }));
+  const findings = r => (r.wrong >= 10 ? 2 : r.wrong >= 4 ? 1 : 0) + (r.vat >= 1000 ? 1 : 0);
+  panel(`<h2>The half-year audit</h2><p class="muted">The auditor goes through all ${R6[0].lines} bank lines in each office.</p>
+    <table class="res"><tr><th></th><th>AI did</th><th>Hours saved</th><th>Wrong</th><th>Wrong DKK</th><th>VAT error</th></tr>
+      ${R6.map(r => `<tr><td style="color:${r.c}">${aiName(r.k)}</td><td>${Math.round(r.autoShare * 100)}%</td><td>${r.hours.toFixed(1)}</td><td>${r.wrong}</td><td>DKK ${fmt(r.wrongDKK)}</td><td>DKK ${fmt(r.vat)}</td></tr>`).join("")}</table>
+    ${R6.map(r => `<div class="who"><b style="color:${r.c}">${r.n}</b><span>${findings(r) === 0 ? `<span class="ok">Clean report.</span>` : findings(r) === 1 ? `<span class="warn">One finding: some bookings must be corrected.</span>` : `<span class="bad">Serious findings: many wrong accounts and a wrong VAT return that must be corrected.</span>`}</span></div>`).join("")}
+    ${curveHTML()}
     <h3>What happened</h3>
-    <div class="lesson"><b>Garbage in, garbage out.</b> All the AIs use exactly the same algorithm; only their examples differ. Before your clean-up, Bo's AI had ${rows[2].bad} wrong examples, and it booked the way it was taught.</div>
-    <div class="lesson"><b>Feedback loops.</b> Accepting suggestions without checking turns the AI's mistakes into new training data. ${rows[2].own ? `${rows[2].own} of Bo's bad examples were his AI's own wrong guesses.` : ""}</div>
-    <div class="lesson"><b>Corrections and clean data make it better.</b> Every correction gave an AI a good example exactly where it was weak, and cleaning Bo's labels took his AI from ${rows[2].test}% to ${rows[3].test}% on the test set without a single new example.</div>
-    <div class="lesson"><b>Too few examples.</b> Even the best AI makes mistakes: it saw most merchants only once or twice, and a new name tells it little. Real systems learn from thousands of booked lines, and still need someone to check them.</div>
-    <button class="btn" id="again">Train again</button>`);
+    <div class="lesson"><b>The AI took over the work.</b> In June your AI booked ${R6[1].june} of ${LINES[5].length} lines on its own; in January it booked none. That is the learning you could feel in your inbox.</div>
+    <div class="lesson"><b>Garbage in, garbage out.</b> All three AIs run the same code. Bo's AI learnt his habits and then its own unchecked bookings: ${R6[2].own} of its training examples are its own wrong bookings.</div>
+    <div class="lesson"><b>Checking costs time, but pays.</b> Ida spent time checking every month, and every correction gave her AI a good example exactly where it was weak.</div>
+    <div class="lesson"><b>Mistakes have consequences.</b> A wrong account is not just a label: restaurant bills on the wrong account make the VAT return wrong, and the auditor finds it.</div>
+    <button class="btn" id="again">Play again</button>`);
   $("again").onclick = () => location.reload();
 }
 
@@ -505,13 +561,16 @@ renderStats(); fit(); requestAnimationFrame(loop);
 const q = new URLSearchParams(location.search);
 if (q.has("auto")) {
   const careful = q.get("auto") === "careful";
-  WEEK1.forEach(t => { AI.ida.learn(t, t.acc, "own"); record("ida"); AI.you.learn(t, careful ? t.acc : t.bo, "own"); record("you"); AI.bo.learn(t, t.bo, "own"); record("bo"); });
-  [...WEEK2, ...WEEK3].forEach(t => { const i = AI.ida.predict(t), y = AI.you.predict(t), b = AI.bo.predict(t);
-    AI.ida.learn(t, t.acc, i.acc === t.acc ? "accepted AI" : "corrected AI"); record("ida");
-    AI.you.learn(t, careful ? t.acc : y.acc, careful ? "corrected AI" : "accepted AI"); record("you");
-    AI.bo.learn(t, b.acc, "accepted AI"); record("bo"); });
-  boBefore = Model.from(AI.bo.examples);
-  if (careful) { AI.bo = Model.from(AI.bo.examples.map(e => ({ ...e, acc: e.t.acc }))); record("bo"); }
+  O.you.threshold = careful ? .7 : .5;
+  for (let m = 0; m < 6; m++) {
+    colleague("ida", m, true); colleague("bo", m, true);
+    LINES[m].forEach(t => {
+      const g = O.you.ai.predict(t);
+      if (m >= 2 && g.p >= O.you.threshold) { const e = teach("you", t, g.acc, "AI booked", { auto: true, quiet: true }); if (careful && g.acc !== t.acc) relabel(e, t.acc); return; }
+      teach("you", t, careful ? t.acc : (m === 0 ? t.bo : g.acc), careful ? "own" : "accepted AI", { quiet: true });
+    });
+    if (careful && m >= 2) { O.you.reviewMin += O.you.ledger.filter(e => e.auto && monthOf(e.t) === m + 1).length; rebuild("you"); }
+  }
   renderStats(); audit();
 } else intro();
 </script>
