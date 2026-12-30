@@ -649,5 +649,6 @@ addEventListener("resize", fit);
   if (q.has("report")) fetch("/results", { method: "POST", body: JSON.stringify({ mode: q.get("auto"), audit: WHO.map(([k]) => ({ k, ...kpis(k) })), june: WHO.map(([k]) => kpis(k, 6).auto - kpis(k, 5).auto) }) });
 })();
 </script>
+<details style="position:fixed;left:8px;bottom:6px;z-index:50;max-width:min(520px,90vw);font:12px/1.4 system-ui,sans-serif;color:#cfd8d6;background:rgba(8,20,24,.92);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 10px"><summary style="cursor:pointer">Privacy</summary><p style="margin:6px 0">No login, no cookies, no analytics. The game runs entirely in your browser and does not save or send anything about you. The page is hosted on GitHub Pages; the fonts come from Google Fonts and the PDF and text-reading tools from cdnjs and jsDelivr. Like any website, the hosts can see technical data such as your IP address.</p></details>
 </body>
 </html>

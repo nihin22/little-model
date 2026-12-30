@@ -49,3 +49,9 @@ With a careful player who checks the AI's bookings and the amounts, the player's
 - `streamlit_app.py`: belongs to an earlier version of the game and is not linked from the current game.
 
 Self-defined case for *AI in Accounting and Business* (SDU, autumn 2026), built with Claude Code.
+
+## Privacy
+
+- No login, no cookies, no analytics. Nothing about you is stored on a server, shared or sold.
+- The game runs entirely in your browser. Fonts come from Google Fonts and pdf.js and Tesseract.js from cdnjs and jsDelivr; like any website, these and GitHub Pages can see technical data such as your IP address.
+- The Streamlit chat sends your messages through the app's server to Google's Gemini API (Google's terms apply). The app keeps no copy.

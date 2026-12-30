@@ -177,6 +177,8 @@ def ask(key, models, system, messages):
 
 st.set_page_config(page_title="Talk to Little Model", page_icon=":seedling:")
 st.title("Talk to Little Model")
+with st.expander("Privacy"):
+    st.caption("Your messages are sent through this app's server to Google's Gemini API to write the replies, under Google's terms. The app keeps no copy and has no login, analytics or database. Hosted on Streamlit Community Cloud.")
 
 traits, title = read_traits()
 ss = st.session_state
